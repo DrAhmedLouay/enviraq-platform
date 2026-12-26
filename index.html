@@ -153,6 +153,7 @@
             <!-- Center: Interactive Navigation Tabs with Motion Indicators -->
             <div id="navLinks" class="hidden lg:flex items-center gap-1.5 bg-black/35 p-1.5 rounded-full border border-white/10 text-sm shadow-inner">
                 <button id="nav-home" onclick="showPage('home')" class="px-5 py-1.5 rounded-full font-bold active-tab transition">الرئيسية</button>
+                <button id="nav-pathways" onclick="showPage('pathways')" class="px-5 py-1.5 rounded-full font-bold text-white hover:text-yellow-300 transition">المسارات البيئة للمشاريع</button>
                 <button id="nav-registered" onclick="showPage('registeredProjects')" class="px-5 py-1.5 rounded-full font-bold text-white hover:text-yellow-300 transition">المشاريع المسجلة</button>
                 <button id="nav-leaderPanel" onclick="showPage('leaderPanel')" class="hidden px-5 py-1.5 rounded-full font-bold text-white hover:text-yellow-300 transition">🛠️ لوحة رئيس الفريق</button>
                 <button id="nav-users" onclick="showPage('usersManagement')" class="hidden px-5 py-1.5 rounded-full font-bold text-white hover:text-yellow-300 transition">إدارة الكادر والمشرفين</button>
@@ -324,6 +325,138 @@
                         <div class="text-xs font-bold text-gray-500 mt-1">مشاريع قيد التقييم والإشراف</div>
                     </div>
                     <div class="p-3 bg-yellow-50 text-yellow-700 rounded-2xl text-xl">⏳</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 1.5: ENVIRONMENTAL PATHWAYS (المسارات البيئة للمشاريع) -->
+        <section id="pathways" class="page-section space-y-6">
+            <div class="bg-white rounded-3xl p-8 shadow-xl border border-gray-100 interactive-card">
+                <!-- Header -->
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 pb-6 border-b border-gray-100">
+                    <div>
+                        <div class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-800 text-xs font-black px-3.5 py-1 rounded-full border border-emerald-200 mb-2">
+                            <span>🌿</span>
+                            <span>المنظومة الوطنية لتصنيف وتقييم المشاريع</span>
+                        </div>
+                        <h2 class="text-2xl md:text-3xl font-black text-slate-900">المسارات البيئة للمشاريع</h2>
+                        <p class="text-xs text-gray-500 mt-1 max-w-2xl leading-relaxed">
+                            المسارات الاستراتيجية الخمسة المعتمدة لدى <b>وزارة البيئة</b> لفرز، تقديم، وتقييم المبادرات والمشاريع البيئية وفق الأهداف الوطنية للتنمية المستدامة.
+                        </p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="openModal('registerModal')" class="btn-bounce bg-emerald-800 hover:bg-emerald-700 text-white font-black px-5 py-2.5 rounded-xl text-xs shadow-md flex items-center gap-1.5">
+                            <span>+ تقديم مقترح مشروع ضمن المسارات</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 5 Pathways Cards Container Matching the Official Visual Guide -->
+                <div class="space-y-4 max-w-4xl mx-auto">
+                    
+                    <!-- 1. التغير المناخي والتكيف مع آثاره -->
+                    <div class="bg-[#fcfaf8] hover:bg-[#fff9f5] border border-orange-200/80 rounded-2xl p-5 shadow-sm hover:shadow-md transition duration-300 flex items-center justify-between gap-4 interactive-card group">
+                        <div class="space-y-1 text-right flex-grow">
+                            <h3 class="text-base md:text-lg font-black text-[#c2410c] flex items-center gap-2">
+                                <span>1- التغير المناخي والتكيف مع آثاره</span>
+                            </h3>
+                            <p class="text-xs md:text-sm font-bold text-slate-600 leading-relaxed">
+                                التخفيف من الانبعاثات وتعزيز قدرة المجتمعات المحلية على التكيف مع آثار التغير المناخي.
+                            </p>
+                        </div>
+                        <div class="flex-shrink-0 w-13 h-13 md:w-14 md:h-14 rounded-full bg-[#c2410c] text-white flex items-center justify-center shadow-md group-hover:scale-110 transition duration-300">
+                            <!-- Cloud Icon -->
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 00-9.78 2.096A4.001 4.001 0 003 15z"></path>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- 2. التنوع الأحيائي والنظم البيئية -->
+                    <div class="bg-[#f8faff] hover:bg-[#f0f6ff] border border-blue-200/80 rounded-2xl p-5 shadow-sm hover:shadow-md transition duration-300 flex items-center justify-between gap-4 interactive-card group">
+                        <div class="space-y-1 text-right flex-grow">
+                            <h3 class="text-base md:text-lg font-black text-[#0369a1] flex items-center gap-2">
+                                <span>2- التنوع الأحيائي والنظم البيئية</span>
+                            </h3>
+                            <p class="text-xs md:text-sm font-bold text-slate-600 leading-relaxed">
+                                حماية الأنواع والموائل الطبيعية وصون النظم البيئية.
+                            </p>
+                        </div>
+                        <div class="flex-shrink-0 w-13 h-13 md:w-14 md:h-14 rounded-full bg-[#0284c7] text-white flex items-center justify-center shadow-md group-hover:scale-110 transition duration-300">
+                            <!-- Fish Icon -->
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 12c-3.5 4-8.5 5-13 3 2.5-3 2.5-7 0-10 4.5-2 9.5-1 13 3zm0 0l3-2v4l-3-2zm-6-1a1 1 0 100-2 1 1 0 000 2z"></path>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- 3. الرصد والتوعية البيئية -->
+                    <div class="bg-[#faf8f5] hover:bg-[#fbf6f0] border border-amber-800/20 rounded-2xl p-5 shadow-sm hover:shadow-md transition duration-300 flex items-center justify-between gap-4 interactive-card group">
+                        <div class="space-y-1 text-right flex-grow">
+                            <h3 class="text-base md:text-lg font-black text-[#78350f] flex items-center gap-2">
+                                <span>3- الرصد والتوعية البيئية</span>
+                            </h3>
+                            <p class="text-xs md:text-sm font-bold text-slate-600 leading-relaxed">
+                                تعزيز المشاركة المجتمعية في رصد المشكلات البيئية ونشر الثقافة البيئية.
+                            </p>
+                        </div>
+                        <div class="flex-shrink-0 w-13 h-13 md:w-14 md:h-14 rounded-full bg-[#78350f] text-white flex items-center justify-center shadow-md group-hover:scale-110 transition duration-300">
+                            <!-- Eye Icon -->
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- 4. التشجير واستدامة المساحات الخضراء -->
+                    <div class="bg-[#f6faf6] hover:bg-[#eff9ef] border border-emerald-300/80 rounded-2xl p-5 shadow-sm hover:shadow-md transition duration-300 flex items-center justify-between gap-4 interactive-card group">
+                        <div class="space-y-1 text-right flex-grow">
+                            <h3 class="text-base md:text-lg font-black text-[#15803d] flex items-center gap-2">
+                                <span>4- التشجير واستدامة المساحات الخضراء</span>
+                            </h3>
+                            <p class="text-xs md:text-sm font-bold text-slate-600 leading-relaxed">
+                                زيادة الغطاء النباتي ومكافحة التصحر وتعزيز استدامة مبادرات التشجير.
+                            </p>
+                        </div>
+                        <div class="flex-shrink-0 w-13 h-13 md:w-14 md:h-14 rounded-full bg-[#15803d] text-white flex items-center justify-center shadow-md group-hover:scale-110 transition duration-300">
+                            <!-- Tree Icon -->
+                            <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2L6 10h3v4H7l-3 6h7v2h2v-2h7l-3-6h-2v-4h3l-6-8z"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- 5. التلوث البلاستيكي والنفايات -->
+                    <div class="bg-[#f8fafc] hover:bg-[#f1f5f9] border border-slate-300 rounded-2xl p-5 shadow-sm hover:shadow-md transition duration-300 flex items-center justify-between gap-4 interactive-card group">
+                        <div class="space-y-1 text-right flex-grow">
+                            <h3 class="text-base md:text-lg font-black text-[#334155] flex items-center gap-2">
+                                <span>5- التلوث البلاستيكي والنفايات</span>
+                            </h3>
+                            <p class="text-xs md:text-sm font-bold text-slate-600 leading-relaxed">
+                                الحد من استهلاك المواد البلاستيكية أحادية الاستخدام وتعزيز الفرز وإعادة التدوير والاقتصاد الدائري.
+                            </p>
+                        </div>
+                        <div class="flex-shrink-0 w-13 h-13 md:w-14 md:h-14 rounded-full bg-[#475569] text-white flex items-center justify-center shadow-md group-hover:scale-110 transition duration-300">
+                            <!-- Bottle Icon -->
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 3h6m-5 0v3h4V3m-5 3h6a2 2 0 012 2v10a3 3 0 01-3 3H9a3 3 0 01-3-3V8a2 2 0 012-2z"></path>
+                            </svg>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Guidance Footer inside section -->
+                <div class="mt-8 pt-6 border-t border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-bold text-gray-500">
+                    <div class="flex items-center gap-2">
+                        <span class="text-base">📌</span>
+                        <span>يتم توجيه مقترحات المشاريع تلقائياً للدوائر الفنية المعنية بالوزارة بناءً على المسار المحدد.</span>
+                    </div>
+                    <button onclick="showPage('registeredProjects')" class="text-emerald-800 hover:text-emerald-700 font-black flex items-center gap-1">
+                        <span>الانتقال لسجل المشاريع المعتمدة</span>
+                        <span>←</span>
+                    </button>
                 </div>
             </div>
         </section>
@@ -1640,6 +1773,7 @@
             if (activePage) activePage.classList.add('active');
             
             if (id === 'home') document.getElementById('nav-home').classList.add('active-tab');
+            if (id === 'pathways') document.getElementById('nav-pathways').classList.add('active-tab');
             if (id === 'registeredProjects') document.getElementById('nav-registered').classList.add('active-tab');
             if (id === 'leaderPanel') document.getElementById('nav-leaderPanel').classList.add('active-tab');
             if (id === 'usersManagement') document.getElementById('nav-users').classList.add('active-tab');
