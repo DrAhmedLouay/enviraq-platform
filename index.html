@@ -13,26 +13,47 @@
         .page-section.active { display: block !important; }
         .gold-border-card { border: 2px solid #d4af37 !important; }
         .active-tab { background: #d4af37 !important; color: #032b1d !important; font-weight: 900 !important; box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35); }
+
+        /* Motion UI & Micro-interactions */
+        * { transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease; }
+
+        @keyframes fadeInScale {
+            0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .motion-fade {
+            animation: fadeInScale 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .interactive-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .btn-micro:active {
+            transform: scale(0.95);
+        }
     </style>
 </head>
 <body class="flex flex-col min-h-screen text-slate-800">
 
     <!-- Header Navbar -->
-    <nav class="minister-gradient text-white shadow-xl sticky top-0 z-50 border-b border-yellow-500/30">
+    <nav class="minister-gradient text-white shadow-xl sticky top-0 z-50 border-b border-yellow-500/30 backdrop-blur-md bg-opacity-95">
         <div class="container mx-auto px-6 py-3 flex justify-between items-center">
             
             <!-- Right: Brand, Logos -->
-            <div class="flex items-center gap-3 cursor-pointer" onclick="showPage('home')">
-                <div class="p-1 bg-white/10 rounded-xl border border-yellow-500/30">
+            <div class="flex items-center gap-3 cursor-pointer group" onclick="showPage('home')">
+                <div class="p-1 bg-white/10 rounded-xl border border-yellow-500/30 group-hover:border-yellow-400 group-hover:scale-105 transition shadow-sm">
                     <img src="iraq-eagle.png" alt="النسر الجمهوري" class="h-11 w-auto object-contain filter drop-shadow" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Coat_of_arms_of_Iraq.svg/200px-Coat_of_arms_of_Iraq.svg.png'">
                 </div>
                 <div class="h-8 w-0.5 bg-yellow-500 shadow-sm mx-0.5"></div>
-                <div class="relative bg-white rounded-full p-1 border-2 border-yellow-500 shadow-sm flex items-center justify-center">
+                <div class="relative bg-white rounded-full p-1 border-2 border-yellow-500 shadow-sm group-hover:rotate-6 transition flex items-center justify-center">
                     <img src="env-logo.png" alt="شعار وزارة البيئة" class="h-9 w-9 object-contain rounded-full" onerror="this.src='https://i.ibb.co/Xz99ZfC/logo-env.png'">
                 </div>
                 <div class="flex flex-col text-right mr-1">
                     <span class="text-xs font-semibold text-emerald-200 leading-tight">جمهورية العراق</span>
-                    <span class="text-xl font-black text-yellow-400 tracking-tight leading-none mt-0.5">وزارة البيئة</span>
+                    <span class="text-xl font-black text-yellow-400 tracking-tight leading-none mt-0.5 group-hover:text-yellow-300 transition">وزارة البيئة</span>
                 </div>
             </div>
 
@@ -49,10 +70,10 @@
                     <span id="userNameDisplay" class="block font-black text-yellow-400"></span>
                     <span id="userRoleBadge" class="inline-block bg-yellow-500 text-green-950 font-black px-2 py-0.5 rounded text-[10px]"></span>
                 </div>
-                <button id="createSupervisorBtn" onclick="openModal('createSupervisorModal')" class="hidden bg-blue-600 hover:bg-blue-500 text-white font-black px-4 py-2 rounded-xl text-xs shadow transition">+ إنشاء حساب مشرف</button>
-                <button id="createProjectHeaderBtn" onclick="openModal('createProjectModal')" class="hidden bg-yellow-500 hover:bg-yellow-400 text-green-950 font-black px-4 py-2 rounded-xl text-xs shadow transition">+ إنشاء مشروع</button>
-                <button id="authBtn" onclick="openModal('loginModal')" class="bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2 rounded-xl text-xs border border-white/20 transition">تسجيل الدخول</button>
-                <button id="regHeaderBtn" onclick="openModal('registerModal')" class="bg-yellow-500 hover:bg-yellow-400 text-green-950 font-black px-4 py-2 rounded-xl text-xs shadow transition">+ إنشاء حساب</button>
+                <button id="createSupervisorBtn" onclick="openModal('createSupervisorModal')" class="hidden btn-micro bg-blue-600 hover:bg-blue-500 text-white font-black px-4 py-2 rounded-xl text-xs shadow transition">+ إنشاء حساب مشرف</button>
+                <button id="createProjectHeaderBtn" onclick="openModal('createProjectModal')" class="hidden btn-micro bg-yellow-500 hover:bg-yellow-400 text-green-950 font-black px-4 py-2 rounded-xl text-xs shadow transition">+ إنشاء مشروع</button>
+                <button id="authBtn" onclick="openModal('loginModal')" class="btn-micro bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2 rounded-xl text-xs border border-white/20 transition">تسجيل الدخول</button>
+                <button id="regHeaderBtn" onclick="openModal('registerModal')" class="btn-micro bg-yellow-500 hover:bg-yellow-400 text-green-950 font-black px-4 py-2 rounded-xl text-xs shadow transition">+ إنشاء حساب</button>
             </div>
         </div>
     </nav>
@@ -61,11 +82,11 @@
     <main class="flex-grow container mx-auto px-6 py-8 max-w-6xl">
 
         <!-- SECTION 1: HOME -->
-        <section id="home" class="page-section active">
-            <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm mb-8 flex justify-between items-center">
+        <section id="home" class="page-section active motion-fade">
+            <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm mb-8 flex justify-between items-center interactive-card">
                 <div class="space-y-3">
                     <div class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">
-                        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
                         <span id="welcomeHeader">المنصة الوطنية المعتمدة لاستقبال المشاريع</span>
                     </div>
                     <h1 class="text-3xl font-black text-gray-900">بوابة المشاريع البيئية المستدامة</h1>
@@ -77,15 +98,15 @@
 
             <!-- Stats 3 Cards Row -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-right">
-                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex justify-between items-end">
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex justify-between items-end interactive-card">
                     <div class="text-3xl font-black text-blue-600" id="stat-total">12</div>
                     <div class="text-xs font-bold text-gray-400">إجمالي المشاريع المسجلة</div>
                 </div>
-                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex justify-between items-end">
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex justify-between items-end interactive-card">
                     <div class="text-3xl font-black text-green-600" id="stat-approved">8</div>
                     <div class="text-xs font-bold text-gray-400">مشاريع معتمدة رسمياً</div>
                 </div>
-                <div class="bg-white rounded-2xl p-6 gold-border-card shadow-sm flex justify-between items-end">
+                <div class="bg-white rounded-2xl p-6 gold-border-card shadow-sm flex justify-between items-end interactive-card">
                     <div class="text-3xl font-black text-yellow-600" id="stat-pending">4</div>
                     <div class="text-xs font-bold text-gray-400">مشاريع قيد التقييم والإشراف</div>
                 </div>
@@ -93,8 +114,8 @@
         </section>
 
         <!-- SECTION 2: REGISTERED PROJECTS -->
-        <section id="registeredProjects" class="page-section">
-            <div class="bg-white rounded-2xl p-8 border border-gray-100">
+        <section id="registeredProjects" class="page-section motion-fade">
+            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 interactive-card">
                 <h2 class="text-2xl font-black text-gray-900 mb-6 pb-3 border-b">سجل المشاريع البيئية المعتمدة والتقارير</h2>
                 <div class="overflow-x-auto">
                     <table class="w-full text-right border-collapse">
@@ -116,8 +137,8 @@
         </section>
 
         <!-- SECTION 3: USERS MANAGEMENT -->
-        <section id="usersManagement" class="page-section">
-            <div class="bg-white rounded-2xl p-8 border border-gray-100">
+        <section id="usersManagement" class="page-section motion-fade">
+            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 interactive-card">
                 <h2 class="text-2xl font-black text-gray-900 mb-6 pb-3 border-b">إدارة الكادر والمشرفين المسجلين</h2>
                 <div class="overflow-x-auto">
                     <table class="w-full text-right border-collapse">
@@ -139,50 +160,50 @@
     </main>
 
     <!-- Modal: Create Supervisor Account -->
-    <div id="createSupervisorModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200]">
-        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl">
+    <div id="createSupervisorModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl motion-fade">
             <div class="flex justify-between items-center mb-4 border-b pb-3">
                 <h2 class="text-lg font-black text-gray-900">إنشاء حساب مشرف (Supervisor) جديد</h2>
-                <button onclick="closeModal('createSupervisorModal')" class="text-gray-400 font-bold text-xl">&times;</button>
+                <button onclick="closeModal('createSupervisorModal')" class="text-gray-400 font-bold text-xl hover:text-gray-600">&times;</button>
             </div>
             <form id="supervisorCreateForm" class="space-y-3 font-bold text-xs">
-                <input type="text" id="supName" placeholder="الاسم الكامل للمشرف (مثل: م. سارة حسن)" class="w-full border p-3 rounded-xl bg-gray-50 outline-none" required>
-                <input type="text" id="supUsername" placeholder="اسم المستخدم بالإنكليزية (Username)" class="w-full border p-3 rounded-xl bg-gray-50 outline-none font-mono text-left" required>
-                <input type="password" id="supPass" placeholder="كلمة المرور" class="w-full border p-3 rounded-xl bg-gray-50 outline-none" required>
-                <button type="submit" class="w-full bg-blue-700 text-white py-3.5 rounded-xl font-black mt-2">إنشاء وتفعيل حساب المشرف</button>
+                <input type="text" id="supName" placeholder="الاسم الكامل للمشرف (مثل: م. سارة حسن)" class="w-full border p-3 rounded-xl bg-gray-50 outline-none focus:border-blue-600" required>
+                <input type="text" id="supUsername" placeholder="اسم المستخدم بالإنكليزية (Username)" class="w-full border p-3 rounded-xl bg-gray-50 outline-none font-mono text-left focus:border-blue-600" required>
+                <input type="password" id="supPass" placeholder="كلمة المرور" class="w-full border p-3 rounded-xl bg-gray-50 outline-none focus:border-blue-600" required>
+                <button type="submit" class="btn-micro w-full bg-blue-700 hover:bg-blue-600 text-white py-3.5 rounded-xl font-black mt-2 shadow-md transition">إنشاء وتفعيل حساب المشرف</button>
             </form>
-            <button onclick="closeModal('createSupervisorModal')" class="w-full mt-3 text-gray-400 text-xs font-bold">إلغاء</button>
+            <button onclick="closeModal('createSupervisorModal')" class="w-full mt-3 text-slate-400 hover:text-slate-600 text-xs font-bold">إلغاء</button>
         </div>
     </div>
 
     <!-- Modal: Project Creation & Assign Supervisor -->
-    <div id="createProjectModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200]">
-        <div class="bg-white w-full max-w-2xl rounded-2xl p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div id="createProjectModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
+        <div class="bg-white w-full max-w-2xl rounded-2xl p-8 shadow-2xl max-h-[90vh] overflow-y-auto motion-fade">
             <div class="flex justify-between items-center mb-4 border-b pb-3">
                 <h2 class="text-lg font-black text-gray-900">إنشاء مشروع بيئي جديد وربط مشرف (Assign Supervisor)</h2>
-                <button onclick="closeModal('createProjectModal')" class="text-gray-400 font-bold text-xl">&times;</button>
+                <button onclick="closeModal('createProjectModal')" class="text-gray-400 font-bold text-xl hover:text-gray-600">&times;</button>
             </div>
             <form id="projectCreateForm" class="grid grid-cols-1 md:grid-cols-2 gap-3 font-bold text-xs">
-                <input type="text" id="cpName" placeholder="اسم المشروع البيئي" class="md:col-span-2 border p-3 rounded-xl bg-gray-50 outline-none" required>
-                <textarea id="cpDesc" placeholder="التعريف بالمشروع..." class="md:col-span-2 border p-3 rounded-xl bg-gray-50 outline-none h-16" required></textarea>
-                <input type="text" id="cpLeader" placeholder="مدير المشروع" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
-                <input type="text" id="cpFunding" placeholder="مصدر التمويل" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
-                <input type="text" id="cpLocation" placeholder="الموقع (المحافظة)" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
+                <input type="text" id="cpName" placeholder="اسم المشروع البيئي" class="md:col-span-2 border p-3 rounded-xl bg-gray-50 outline-none focus:border-emerald-600" required>
+                <textarea id="cpDesc" placeholder="التعريف بالمشروع..." class="md:col-span-2 border p-3 rounded-xl bg-gray-50 outline-none h-16 focus:border-emerald-600" required></textarea>
+                <input type="text" id="cpLeader" placeholder="مدير المشروع" class="border p-3 rounded-xl bg-gray-50 outline-none focus:border-emerald-600" required>
+                <input type="text" id="cpFunding" placeholder="مصدر التمويل" class="border p-3 rounded-xl bg-gray-50 outline-none focus:border-emerald-600" required>
+                <input type="text" id="cpLocation" placeholder="الموقع (المحافظة)" class="border p-3 rounded-xl bg-gray-50 outline-none focus:border-emerald-600" required>
                 
-                <select id="cpSupervisor" class="border p-3 rounded-xl bg-gray-50 outline-none text-emerald-800 font-bold" required></select>
+                <select id="cpSupervisor" class="border p-3 rounded-xl bg-gray-50 outline-none text-emerald-800 font-bold focus:border-emerald-600" required></select>
 
-                <input type="date" id="cpStartDate" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
-                <input type="date" id="cpEndDate" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
-                <input type="text" id="cpMembers" placeholder="أسماء أعضاء الفريق" class="md:col-span-2 border p-3 rounded-xl bg-gray-50 outline-none">
+                <input type="date" id="cpStartDate" class="border p-3 rounded-xl bg-gray-50 outline-none focus:border-emerald-600" required>
+                <input type="date" id="cpEndDate" class="border p-3 rounded-xl bg-gray-50 outline-none focus:border-emerald-600" required>
+                <input type="text" id="cpMembers" placeholder="أسماء أعضاء الفريق" class="md:col-span-2 border p-3 rounded-xl bg-gray-50 outline-none focus:border-emerald-600">
                 
-                <button type="submit" class="md:col-span-2 bg-emerald-800 text-white py-3.5 rounded-xl font-black mt-2">حفظ المشروع ونشره</button>
+                <button type="submit" class="btn-bounce md:col-span-2 bg-emerald-800 hover:bg-emerald-700 text-white py-3.5 rounded-xl font-black mt-2 shadow-md transition">حفظ المشروع ونشره</button>
             </form>
         </div>
     </div>
 
     <!-- Modal: Project Detailed View -->
-    <div id="projectDetailsModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
-        <div class="bg-white w-full max-w-3xl rounded-3xl p-8 shadow-2xl max-h-[90vh] overflow-y-auto border-t-8 border-emerald-800">
+    <div id="projectDetailsModal" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
+        <div class="bg-white w-full max-w-3xl rounded-3xl p-8 shadow-2xl max-h-[90vh] overflow-y-auto border-t-8 border-emerald-800 motion-fade">
             <div class="flex justify-between items-start mb-6 border-b pb-4">
                 <div>
                     <span id="pdId" class="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full"></span>
@@ -212,36 +233,36 @@
                     <div class="bg-amber-50/50 p-4 rounded-2xl border"><h4 class="text-xs font-black text-amber-900 mb-1">ملاحظات المشرف</h4><p id="pdSupervisorNotes" class="text-slate-600"></p></div>
                 </div>
             </div>
-            <div class="mt-6 border-t pt-4 text-left"><button onclick="closeModal('projectDetailsModal')" class="bg-slate-100 px-6 py-2.5 rounded-xl font-bold">إغلاق</button></div>
+            <div class="mt-6 border-t pt-4 text-left"><button onclick="closeModal('projectDetailsModal')" class="bg-slate-100 hover:bg-slate-200 px-6 py-2.5 rounded-xl font-bold transition">إغلاق</button></div>
         </div>
     </div>
 
     <!-- Modal Login -->
-    <div id="loginModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200]">
-        <div class="bg-white w-full max-w-sm rounded-2xl p-6 shadow-2xl text-center">
+    <div id="loginModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-6 shadow-2xl text-center motion-fade">
             <h2 class="text-lg font-black text-gray-900 mb-1">تسجيل الدخول الموحد</h2>
-            <input type="text" id="loginUser" placeholder="اسم المستخدم" class="w-full border p-3 rounded-xl bg-gray-50 mb-2 text-xs font-bold outline-none">
-            <input type="password" id="loginPass" placeholder="كلمة المرور" class="w-full border p-3 rounded-xl bg-gray-50 mb-4 text-xs font-bold outline-none">
-            <button onclick="attemptLogin()" class="w-full bg-emerald-800 text-white py-3 rounded-xl font-black text-xs">دخول</button>
-            <button onclick="closeModal('loginModal')" class="mt-3 text-gray-400 text-xs font-bold block mx-auto">إلغاء</button>
+            <input type="text" id="loginUser" placeholder="اسم المستخدم" class="w-full border p-3 rounded-xl bg-gray-50 mb-2 text-xs font-bold outline-none focus:border-emerald-600">
+            <input type="password" id="loginPass" placeholder="كلمة المرور" class="w-full border p-3 rounded-xl bg-gray-50 mb-4 text-xs font-bold outline-none focus:border-emerald-600">
+            <button onclick="attemptLogin()" class="btn-bounce w-full bg-emerald-800 hover:bg-emerald-700 text-white py-3 rounded-xl font-black text-xs shadow-md transition">دخول</button>
+            <button onclick="closeModal('loginModal')" class="mt-3 text-slate-400 hover:text-slate-600 text-xs font-bold block mx-auto transition">إلغاء</button>
         </div>
     </div>
 
     <!-- Modal Register -->
-    <div id="registerModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200]">
-        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div id="registerModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto motion-fade">
             <h2 class="text-lg font-black text-gray-900 mb-1">تسجيل مدير مشروع جديد</h2>
             <form id="detailedRegForm" class="space-y-3 font-bold text-xs text-right">
-                <input type="text" id="regFullName" placeholder="الاسم الكامل" class="w-full border p-3 rounded-xl bg-gray-50" required>
-                <input type="text" id="regUsernameEn" placeholder="اسم المستخدم بالإنكليزية" class="w-full border p-3 rounded-xl bg-gray-50 font-mono text-left" required>
-                <input type="email" id="regEmail" placeholder="البريد الإلكتروني" class="w-full border p-3 rounded-xl bg-gray-50" required>
-                <input type="tel" id="regPhone" placeholder="رقم الهاتف" class="w-full border p-3 rounded-xl bg-gray-50" required>
-                <input type="text" id="regProvince" placeholder="المحافظة" class="w-full border p-3 rounded-xl bg-gray-50" required>
-                <input type="text" id="regCity" placeholder="المدينة" class="w-full border p-3 rounded-xl bg-gray-50" required>
-                <input type="password" id="regPass" placeholder="كلمة المرور" class="w-full border p-3 rounded-xl bg-gray-50" required>
-                <button type="submit" class="w-full bg-emerald-800 text-white py-3 rounded-xl font-black mt-2">إرسال طلب التسجيل</button>
+                <input type="text" id="regFullName" placeholder="الاسم الكامل" class="w-full border p-3 rounded-xl bg-gray-50 focus:border-emerald-600 outline-none" required>
+                <input type="text" id="regUsernameEn" placeholder="اسم المستخدم بالإنكليزية" class="w-full border p-3 rounded-xl bg-gray-50 font-mono text-left focus:border-emerald-600 outline-none" required>
+                <input type="email" id="regEmail" placeholder="البريد الإلكتروني" class="w-full border p-3 rounded-xl bg-gray-50 focus:border-emerald-600 outline-none" required>
+                <input type="tel" id="regPhone" placeholder="رقم الهاتف" class="w-full border p-3 rounded-xl bg-gray-50 focus:border-emerald-600 outline-none" required>
+                <input type="text" id="regProvince" placeholder="المحافظة" class="w-full border p-3 rounded-xl bg-gray-50 focus:border-emerald-600 outline-none" required>
+                <input type="text" id="regCity" placeholder="المدينة" class="w-full border p-3 rounded-xl bg-gray-50 focus:border-emerald-600 outline-none" required>
+                <input type="password" id="regPass" placeholder="كلمة المرور" class="w-full border p-3 rounded-xl bg-gray-50 focus:border-emerald-600 outline-none" required>
+                <button type="submit" class="btn-bounce w-full bg-emerald-800 hover:bg-emerald-700 text-white py-3 rounded-xl font-black mt-2 shadow-md transition">إرسال طلب التسجيل</button>
             </form>
-            <button onclick="closeModal('registerModal')" class="w-full mt-3 text-gray-400 text-xs font-bold">إلغاء</button>
+            <button onclick="closeModal('registerModal')" class="w-full mt-3 text-slate-400 hover:text-slate-600 text-xs font-bold transition">إلغاء</button>
         </div>
     </div>
 
@@ -253,7 +274,6 @@
 
     <!-- Logic Script -->
     <script>
-        // تحديث وتثبيت اسم د. احمد لؤي احمد رسمياً
         let defaultUsers = [
             { id: 1, username: 'drahmedlouay', pass: '12345678', role: 'manager', name: 'د. احمد لؤي احمد', status: 'active' },
             { id: 2, username: 'drammaralatta', pass: '12345678', role: 'admin', name: 'د. عمار العطا', status: 'active' },
@@ -266,13 +286,7 @@
             localStorage.setItem('env_users', JSON.stringify(users));
         } else {
             let m = users.find(x => x.username === 'drahmedlouay');
-            if(m) { 
-                m.name = 'د. احمد لؤي احمد'; 
-                localStorage.setItem('env_users', JSON.stringify(users)); 
-            } else {
-                users[0].name = 'د. احمد لؤي احمد';
-                localStorage.setItem('env_users', JSON.stringify(users));
-            }
+            if(m) { m.name = 'د. احمد لؤي احمد'; localStorage.setItem('env_users', JSON.stringify(users)); }
         }
 
         let initialProjectsData = [
@@ -371,14 +385,14 @@
                 data = projects.filter(p => p.supervisorId === loggedInUser.id);
             }
             table.innerHTML = data.map(p => `
-                <tr class="hover:bg-gray-50 border-b">
+                <tr class="hover:bg-gray-50 border-b transition">
                     <td class="p-4 text-xs font-mono text-gray-400">${p.id}</td>
                     <td class="p-4 font-bold text-gray-800">${p.name}</td>
                     <td class="p-4 text-xs">${p.leader || 'غير محدد'}</td>
                     <td class="p-4 text-xs text-gray-500">${p.location}</td>
                     <td class="p-4 text-xs text-emerald-800">${p.supervisorName}</td>
                     <td class="p-4"><span class="px-2.5 py-1 rounded-full text-[10px] ${p.status === 'معتمد' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">${p.status}</span></td>
-                    <td class="p-4 text-center"><button onclick="viewProjectDetails('${p.id}')" class="bg-emerald-50 hover:bg-emerald-800 hover:text-white text-emerald-800 font-bold px-3 py-1.5 rounded-xl text-xs border border-emerald-200">التفاصيل والتقارير</button></td>
+                    <td class="p-4 text-center"><button onclick="viewProjectDetails('${p.id}')" class="btn-bounce bg-emerald-50 hover:bg-emerald-800 hover:text-white text-emerald-800 font-bold px-3 py-1.5 rounded-xl text-xs border border-emerald-200 transition">التفاصيل والتقارير</button></td>
                 </tr>
             `).join('') || '<tr><td colspan="7" class="p-6 text-center text-gray-400">لا توجد مشاريع مسجلة</td></tr>';
         }
@@ -409,13 +423,13 @@
             const table = document.getElementById('usersListTable');
             if (!table) return;
             table.innerHTML = users.map(u => `
-                <tr class="border-b hover:bg-gray-50">
+                <tr class="border-b hover:bg-gray-50 transition">
                     <td class="p-4 text-gray-800">${u.name}<br><span class="text-xs text-emerald-700 font-mono">@${u.username}</span></td>
                     <td class="p-4 text-xs text-gray-500">${u.email || 'n/a'}<br>${u.phone || ''}</td>
                     <td class="p-4 text-xs">${u.province || ''} / ${u.city || ''}</td>
                     <td class="p-4 uppercase text-[10px] font-black text-blue-900">${u.role}</td>
                     <td class="p-4"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px]">${u.status}</span></td>
-                    <td class="p-4">${u.status === 'pending' ? '<button onclick="approveUser(' + u.id + ')" class="bg-emerald-700 text-white px-3 py-1 rounded text-[10px]">موافقة</button>' : '---'}</td>
+                    <td class="p-4">${u.status === 'pending' ? '<button onclick="approveUser(' + u.id + ')" class="btn-bounce bg-emerald-700 text-white px-3 py-1 rounded text-[10px] font-bold">موافقة</button>' : '---'}</td>
                 </tr>
             `).join('');
         }
