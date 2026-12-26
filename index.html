@@ -1090,6 +1090,50 @@
                     <div class="text-[11px] text-gray-500 mt-2">سيتم توليد جدول زمني (12 شهراً) لتوثيق توزيع الأنشطة.</div>
                 </div>
 
+                <!-- Sub-tab: Finance -->
+                <div id="pfSubPanelFinance" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                    <div>
+                        <label class="text-[10px] text-gray-600 mb-1 block">الكلفة الإجمالية للمشروع:</label>
+                        <input id="pfTotalCost" class="w-full border p-2.5 rounded-xl bg-white text-xs" placeholder="المبلغ والعملة">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-600 mb-1 block">مصادر التمويل المتاحة:</label>
+                        <textarea id="pfFundingSources" class="w-full border p-2.5 rounded-xl bg-white text-xs h-16" placeholder="مصادر التمويل الحالية أو المتوقعة"></textarea>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-600 mb-1 block">الفجوة التمويلية:</label>
+                        <textarea id="pfFundingGap" class="w-full border p-2.5 rounded-xl bg-white text-xs h-16" placeholder="الفجوة التمويلية المطلوب سدها"></textarea>
+                    </div>
+                </div>
+
+                <!-- Sub-tab: Support -->
+                <div id="pfSubPanelSupport" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                    <div class="text-[11px] text-gray-500 mb-2">نوع الدعم المقترح (يمكن اختيار أكثر من واحد):</div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-bold cursor-pointer hover:bg-emerald-50"><input type="checkbox" id="pfSupMoral" class="w-4 h-4"> دعم معنوي</label>
+                        <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-bold cursor-pointer hover:bg-emerald-50"><input type="checkbox" id="pfSupOfficial" class="w-4 h-4"> دعم رسمي</label>
+                        <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-bold cursor-pointer hover:bg-emerald-50"><input type="checkbox" id="pfSupTech" class="w-4 h-4"> دعم فني</label>
+                        <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-bold cursor-pointer hover:bg-emerald-50"><input type="checkbox" id="pfSupLogistics" class="w-4 h-4"> دعم لوجستي</label>
+                        <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-bold cursor-pointer hover:bg-emerald-50"><input type="checkbox" id="pfSupFunding" class="w-4 h-4"> دعم للحصول على تمويل دولي</label>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-600 mb-1 block">تفاصيل الدعم المطلوب من الوزارة:</label>
+                        <textarea id="pfSupportDetails" class="w-full border p-2.5 rounded-xl bg-white text-xs h-16" placeholder="تفاصيل الدعم المطلوب"></textarea>
+                    </div>
+                </div>
+
+                <!-- Sub-tab: Applicant -->
+                <div id="pfSubPanelApplicant" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                    <div>
+                        <label class="text-[10px] text-gray-600 mb-1 block">الاسم والصفة:</label>
+                        <input id="pfApplicantName" class="w-full border p-2.5 rounded-xl bg-white text-xs" placeholder="الاسم والصفة">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-600 mb-1 block">تاريخ التقديم:</label>
+                        <input id="pfSubmitDate" type="date" class="w-full border p-2.5 rounded-xl bg-white text-xs">
+                    </div>
+                </div>
+
                 <div class="flex justify-end pt-3 border-t">
                     <button onclick="submitProposalFill()" class="btn-bounce bg-emerald-800 hover:bg-emerald-700 text-white font-black px-6 py-2.5 rounded-xl text-xs shadow-md">💾 حفظ الاستمارة في سجل المشروع</button>
                 </div>
@@ -2116,7 +2160,7 @@
         }
 
         function switchProposalSubTab(tab) {
-            const panels = ['basic', 'org', 'axes', 'objectives', 'activities', 'timeline'];
+            const panels = ['basic', 'org', 'axes', 'objectives', 'activities', 'timeline', 'finance', 'support', 'applicant'];
             panels.forEach(t => {
                 const panel = document.getElementById('pfSubPanel' + t.charAt(0).toUpperCase() + t.slice(1));
                 const btn = document.getElementById('pfSubTab' + t.charAt(0).toUpperCase() + t.slice(1));
@@ -2223,6 +2267,18 @@
             const benefits = document.getElementById('pfBenefits').value.trim();
             const challenges = document.getElementById('pfChallenges').value.trim();
             const year = document.getElementById('pfYear').value.trim();
+            const totalCost = document.getElementById('pfTotalCost').value.trim();
+            const fundingSources = document.getElementById('pfFundingSources').value.trim();
+            const fundingGap = document.getElementById('pfFundingGap').value.trim();
+            const supportTypes = [];
+            if (document.getElementById('pfSupMoral').checked) supportTypes.push('دعم معنوي');
+            if (document.getElementById('pfSupOfficial').checked) supportTypes.push('دعم رسمي');
+            if (document.getElementById('pfSupTech').checked) supportTypes.push('دعم فني');
+            if (document.getElementById('pfSupLogistics').checked) supportTypes.push('دعم لوجستي');
+            if (document.getElementById('pfSupFunding').checked) supportTypes.push('دعم للحصول على تمويل دولي');
+            const supportDetails = document.getElementById('pfSupportDetails').value.trim();
+            const applicantName = document.getElementById('pfApplicantName').value.trim();
+            const submitDate = document.getElementById('pfSubmitDate').value.trim();
 
             if (!orgName || !projectTitle) {
                 return alert('يرجى ملء الحقول الأساسية (اسم المنظمة وعنوان المشروع) على الأقل.');
@@ -2232,7 +2288,7 @@
             const p = projects.find(x => x.id === projId);
             if (!p) return alert('يرجى اختيار مشروع من لوحة رئيس الفريق أولاً.');
 
-            const summary = `استمارة: ${orgName} (تسجيل: ${orgRegNumber}) | ${projectTitle} | ${location} | مدة: ${duration} | اتصال: ${contactPerson} | هدف: ${generalGoal} | نبذة: ${orgBrief} | مشكلة: ${problemStatement} | موافقات: ${approvals} | محاور: ${axes.join(', ')} | أهداف: ${objectives} | نتائج: ${expectedResults} | منافع: ${benefits} | تحديات: ${challenges} | سنة: ${year} | أنشطة: ${proposalActivities.length}`;
+            const summary = `استمارة: ${orgName} (تسجيل: ${orgRegNumber}) | ${projectTitle} | ${location} | مدة: ${duration} | اتصال: ${contactPerson} | هدف: ${generalGoal} | نبذة: ${orgBrief} | مشكلة: ${problemStatement} | موافقات: ${approvals} | محاور: ${axes.join(', ')} | أهداف: ${objectives} | نتائج: ${expectedResults} | منافع: ${benefits} | تحديات: ${challenges} | سنة: ${year} | كلفة: ${totalCost} | تمويل: ${fundingSources} | فجوة: ${fundingGap} | دعم: ${supportTypes.join(', ')} | تفاصيل الدعم: ${supportDetails} | مقدم: ${applicantName} | تاريخ: ${submitDate} | أنشطة: ${proposalActivities.length}`;
             if (!p.reports) p.reports = [];
             if (!p.timeline) p.timeline = [];
             const filledFormContent = encodeURIComponent(summary);
