@@ -127,7 +127,7 @@
                                 <th class="p-4">اسم المستخدم</th>
                                 <th class="p-4">الدور الوظيفي</th>
                                 <th class="p-4">الحالة</th>
-                                <th class="p-4">الإجراء والتحكم (خاص بالمسؤول)</th>
+                                <th class="p-4">الإجراء والتحكم</th>
                             </tr>
                         </thead>
                         <tbody id="usersListTable" class="divide-y text-xs font-bold"></tbody>
@@ -168,19 +168,16 @@
                 <input type="text" id="cpLeader" placeholder="مدير المشروع" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
                 <input type="text" id="cpFunding" placeholder="مصدر التمويل" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
                 <input type="text" id="cpLocation" placeholder="الموقع (المحافظة)" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
-                
                 <select id="cpSupervisor" class="border p-3 rounded-xl bg-gray-50 outline-none text-emerald-800 font-bold" required></select>
-
                 <input type="date" id="cpStartDate" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
                 <input type="date" id="cpEndDate" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
                 <input type="text" id="cpMembers" placeholder="أسماء أعضاء الفريق" class="md:col-span-2 border p-3 rounded-xl bg-gray-50 outline-none">
-                
                 <button type="submit" class="md:col-span-2 bg-emerald-800 text-white py-3.5 rounded-xl font-black mt-2">حفظ المشروع ونشره</button>
             </form>
         </div>
     </div>
 
-    <!-- Modal: Project Detailed View & Manager Delete Project -->
+    <!-- Modal: Project Detailed View & Actions -->
     <div id="projectDetailsModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
         <div class="bg-white w-full max-w-3xl rounded-3xl p-8 shadow-2xl max-h-[90vh] overflow-y-auto border-t-8 border-emerald-800">
             <div class="flex justify-between items-start mb-6 border-b pb-4">
@@ -191,7 +188,7 @@
                 <button onclick="closeModal('projectDetailsModal')" class="text-gray-400 font-bold text-2xl">&times;</button>
             </div>
 
-            <!-- صندوق إدارة المشرف (خاص بالمدير والمسؤول) -->
+            <!-- صندوق إدارة المشرف -->
             <div id="managerSupervisorAssignBox" class="hidden bg-emerald-50 p-4 rounded-2xl border border-emerald-200 mb-6 flex justify-between items-center">
                 <div>
                     <span class="text-xs font-black text-emerald-900 block">إدارة الإشراف:</span>
@@ -220,9 +217,9 @@
                     <div><h4 class="text-sm font-black mb-2">📄 التقارير</h4><div id="pdReports" class="space-y-1"></div></div>
                 </div>
                 
-                <!-- زر حذف المشروع حصرياً لمسؤول المنصة -->
+                <!-- زر حذف المشروع -->
                 <div id="managerDeleteProjectZone" class="hidden border-t pt-4 mt-4 flex justify-between items-center bg-red-50 p-4 rounded-2xl border border-red-200">
-                    <span class="text-red-700 font-bold">منطقة الخطر (صلاحية مسؤول المنصة فقط):</span>
+                    <span class="text-red-700 font-bold">منطقة الخطر:</span>
                     <button onclick="deleteCurrentProject()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-xs font-black shadow">حذف المشروع نهائياً</button>
                 </div>
             </div>
@@ -306,7 +303,7 @@
             const user = users.find(x => (x.username === u || x.email === u) && x.pass === p);
             
             if (user) {
-                if (user.status === 'suspended') return alert('عذراً، هذا الحساب مقيد (معلق) من قبل مسؤول المنصة.');
+                if (user.status === 'suspended') return alert('عذراً، هذا الحساب مقيد.');
                 if (user.status !== 'active') return alert('الحساب بانتظار الاعتماد الإداري.');
                 loggedInUser = user;
                 updateUI();
@@ -344,6 +341,25 @@
             const changeSup = document.getElementById('changeSupSelect');
             if(changeSup) changeSup.innerHTML = optionsHtml;
         }
+
+        document.getElementById('supervisorCreateForm').onsubmit = function(e) {
+            e.preventDefault();
+            const newSup = {
+                id: Date.now(),
+                name: document.getElementById('supName').value.trim(),
+                username: document.getElementById('supUsername').value.trim(),
+                pass: document.getElementById('supPass').value,
+                role: 'supervisor',
+                status: 'active'
+            };
+            users.push(newSup);
+            localStorage.setItem('env_users', JSON.stringify(users));
+            populateSupervisorDropdowns();
+            renderUsersList();
+            closeModal('createSupervisorModal');
+            alert('تم إنشاء حساب المشرف بنجاح!');
+            this.reset();
+        };
 
         function updateStats() {
             document.getElementById('stat-total').innerText = projects.length;
@@ -384,7 +400,6 @@
             document.getElementById('pdEndDate').innerText = p.endDate || '2024-12-31';
             document.getElementById('pdLocation').innerText = p.location;
             
-            // إظهار تحكم المسؤول (تغيير المشرف أو حذف المشروع)
             if (loggedInUser && loggedInUser.role === 'manager') {
                 document.getElementById('managerSupervisorAssignBox').classList.remove('hidden');
                 document.getElementById('managerDeleteProjectZone').classList.remove('hidden');
@@ -416,13 +431,13 @@
         }
 
         function deleteCurrentProject() {
-            if (confirm('هل أنت متأكد من حذف هذا المشروع نهائياً؟ لا يمكن التراجع عن هذا الإجراء.')) {
+            if (confirm('هل أنت متأكد من حذف هذا المشروع نهائياً؟')) {
                 projects = projects.filter(p => p.id !== currentViewingProjectId);
                 localStorage.setItem('env_projects', JSON.stringify(projects));
                 renderRegisteredProjects();
                 updateStats();
                 closeModal('projectDetailsModal');
-                alert('تم حذف المشروع بنجاح من أرشيف المنصة.');
+                alert('تم حذف المشروع بنجاح.');
             }
         }
 
@@ -492,6 +507,36 @@
             alert('تم إنشاء المشروع وربط المشرف بنجاح!');
             this.reset();
         };
+
+        document.getElementById('detailedRegForm').onsubmit = function(e) {
+            e.preventDefault();
+            const usernameEn = document.getElementById('regUsernameEn').value.trim();
+            const newUser = {
+                id: Date.now(),
+                name: document.getElementById('regFullName').value.trim(),
+                username: usernameEn,
+                email: document.getElementById('regEmail').value.trim(),
+                phone: document.getElementById('regPhone').value.trim(),
+                province: document.getElementById('regProvince').value.trim(),
+                city: document.getElementById('regCity').value.trim(),
+                pass: document.getElementById('regPass').value,
+                role: 'project_leader',
+                status: 'pending'
+            };
+            users.push(newUser);
+            localStorage.setItem('env_users', JSON.stringify(users));
+            closeModal('registerModal');
+            alert('تم تقديم طلب الانضمام بنجاح! اسم المستخدم: ' + usernameEn);
+            renderUsersList();
+            this.reset();
+        };
+
+        function approveUser(id) {
+            users = users.map(u => u.id === id ? {...u, status: 'active'} : u);
+            localStorage.setItem('env_users', JSON.stringify(users));
+            renderUsersList();
+            alert('تم تفعيل الحساب.');
+        }
 
         function showPage(id) {
             document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
