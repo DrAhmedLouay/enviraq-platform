@@ -1630,9 +1630,13 @@
             // الصور
             const imagesBox = document.getElementById('pdImages');
             if (p.images && p.images.length) {
-                imagesBox.innerHTML = p.images.map(img => `
+                imagesBox.innerHTML = p.images.map((img, idx) => `
                     <div class="relative group flex-shrink-0 cursor-pointer">
                         <img src="${img}" class="h-20 w-32 object-cover rounded-xl border border-gray-200 shadow-sm group-hover:scale-105 group-hover:shadow-md transition duration-300" onerror="this.src='https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=300'">
+                        <div class="absolute bottom-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition">
+                            <button onclick="previewImage('${img}')" class="bg-black/70 text-white text-[9px] px-1.5 py-0.5 rounded">معاينة</button>
+                            <button onclick="downloadFile('${img}', 'صورة_${idx + 1}.jpg')" class="bg-emerald-700/90 text-white text-[9px] px-1.5 py-0.5 rounded">تحميل</button>
+                        </div>
                     </div>
                 `).join('');
             } else {
@@ -1644,7 +1648,10 @@
             docsBox.innerHTML = (p.docs && p.docs.length) ? p.docs.map(d => `
                 <div class="bg-gray-100 hover:bg-gray-200 p-2.5 rounded-xl text-xs font-bold text-slate-800 flex items-center justify-between transition">
                     <span>📄 ${d}</span>
-                    <span class="text-[10px] text-emerald-700 bg-white px-2 py-0.5 rounded shadow-sm">معتمد</span>
+                    <div class="flex gap-1.5">
+                        <button onclick="previewDocument('${d}')" class="bg-white text-emerald-800 text-[10px] px-2 py-0.5 rounded shadow-sm hover:bg-emerald-50">معاينة</button>
+                        <button onclick="downloadDocument('${d}')" class="bg-emerald-700 text-white text-[10px] px-2 py-0.5 rounded shadow-sm hover:bg-emerald-600">تحميل</button>
+                    </div>
                 </div>
             `).join('') : '<span class="text-gray-400 italic text-xs">لا توجد وثائق تأسيسية.</span>';
 
@@ -1652,7 +1659,10 @@
             reportsBox.innerHTML = (p.reports && p.reports.length) ? p.reports.map(r => `
                 <div class="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 p-2.5 rounded-xl text-xs font-bold text-emerald-950 flex items-center justify-between transition">
                     <span>📊 ${r}</span>
-                    <span class="text-[10px] text-emerald-800 font-mono">PDF</span>
+                    <div class="flex gap-1.5">
+                        <button onclick="previewDocument('${r}')" class="bg-white text-emerald-800 text-[10px] px-2 py-0.5 rounded shadow-sm hover:bg-emerald-50">معاينة</button>
+                        <button onclick="downloadDocument('${r}')" class="bg-emerald-700 text-white text-[10px] px-2 py-0.5 rounded shadow-sm hover:bg-emerald-600">تحميل</button>
+                    </div>
                 </div>
             `).join('') : '<span class="text-gray-400 italic text-xs">لا توجد تقارير دورية مرفوعة.</span>';
 
@@ -2133,6 +2143,44 @@
             loadProjectIntoLeaderPanel();
             alert('تم حفظ استمارة تقديم وتقييم المشروع في سجل المشروع بنجاح! 🚀');
             closeModal('proposalFormModal');
+        }
+
+        // ===== Preview & Download Helpers =====
+        function previewImage(src) {
+            const w = window.open('', '_blank');
+            if (w) {
+                w.document.write(`<html><head><title>معاينة الصورة</title></head><body style="margin:0;background:#0b132b;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="${src}" style="max-width:95%;max-height:95vh;border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,.5);" onerror="this.src='https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=800'"></body></html>`);
+            }
+        }
+
+        function downloadFile(src, name) {
+            const a = document.createElement('a');
+            a.href = src;
+            a.download = name || 'file';
+            a.target = '_blank';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function previewDocument(name) {
+            const content = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${name}</title><style>body{font-family:'Cairo',sans-serif;background:#f8fafc;padding:40px;direction:rtl;}h1{color:#064e3b;}p{color:#334155;line-height:1.8;}</style></head><body><h1>📄 ${name}</h1><p>هذا مستند تجريبي (معاينة). في بيئة الإنتاج، سيتم عرض محتوى الملف (PDF/Word) هنا.</p><p>اسم الملف: <b>${name}</b></p></body></html>`;
+            const blob = new Blob([content], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            window.open(url, '_blank');
+        }
+
+        function downloadDocument(name) {
+            const content = `مستند: ${name}\n\nهذا ملف تجريبي (تحميل). في بيئة الإنتاج، سيتم تحميل الملف (PDF/Word) الفعلي.`;
+            const blob = new Blob([content], { type: 'application/octet-stream' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
         }
 
         // Initial Calls
