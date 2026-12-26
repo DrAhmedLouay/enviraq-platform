@@ -509,6 +509,19 @@
                     </div>
                 </div>
 
+                <!-- بطاقة استمارة تقديم وتقييم المشاريع (لرئيس الفريق) -->
+                <div class="bg-gradient-to-r from-emerald-50 to-blue-50 border border-emerald-200 rounded-2xl p-5 mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-sm font-black text-emerald-900 flex items-center gap-1.5">📋 استمارة تقديم وتقييم المشاريع البيئية</h3>
+                        <p class="text-[11px] text-gray-600 mt-1 leading-relaxed max-w-2xl">كمدير مشروع / رئيس فريق، يمكنك رفع استمارة تقديم وتقييم المشاريع البيئية (مملوءة مسبقاً) أو ملئها إلكترونياً عبر التبويبات (البيانات الأساسية، الأهداف، خطة الأنشطة، الجدول الزمني، إلخ).</p>
+                    </div>
+                    <div class="flex gap-2 flex-shrink-0">
+                        <button onclick="openModal('proposalFormModal')" class="btn-bounce bg-emerald-800 hover:bg-emerald-700 text-white font-black px-4 py-2 rounded-xl text-xs shadow-md flex items-center gap-1.5">
+                            <span>📝 ملء / رفع الاستمارة</span>
+                        </button>
+                    </div>
+                </div>
+
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <!-- اختيار المشروع -->
                     <div class="bg-slate-50 p-5 rounded-2xl border space-y-3">
@@ -918,6 +931,114 @@
                 <button type="submit" class="md:col-span-2 btn-bounce bg-emerald-800 hover:bg-emerald-700 text-white py-3.5 rounded-xl font-black mt-2 shadow-md">حفظ ونشر المشروع</button>
             </form>
             <button onclick="closeModal('createProjectModal')" class="w-full mt-3 text-gray-400 text-xs font-bold hover:text-gray-600">إلغاء</button>
+        </div>
+    </div>
+
+    <!-- Modal: Proposal Form (استمارة تقديم وتقييم المشاريع البيئية) -->
+    <div id="proposalFormModal" class="fixed inset-0 bg-slate-900/75 hidden items-center justify-center p-4 z-[200] backdrop-blur-md">
+        <div class="bg-white w-full max-w-4xl rounded-3xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto border-t-8 border-emerald-800 animate-[fadeInScale_0.3s_ease]">
+            <div class="flex justify-between items-start mb-4 border-b pb-3">
+                <div>
+                    <h2 class="text-lg font-black text-emerald-900">📋 استمارة تقديم وتقييم المشاريع البيئية</h2>
+                    <p class="text-[11px] text-gray-500 mt-1">اختر إحدى الطريقتين: رفع استمارة مملوءة مسبقاً، أو ملئها إلكترونياً عبر التبويبات.</p>
+                </div>
+                <button onclick="closeModal('proposalFormModal')" class="text-gray-400 font-bold text-2xl hover:text-gray-600">&times;</button>
+            </div>
+
+            <!-- Two Options -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
+                <button id="pfTabUpload" onclick="switchProposalTab('upload')" class="btn-bounce bg-emerald-800 text-white font-black px-4 py-3 rounded-xl text-xs shadow flex items-center justify-center gap-2">
+                    <span>📤 رفع استمارة مملوءة مسبقاً (PDF / Word)</span>
+                </button>
+                <button id="pfTabFill" onclick="switchProposalTab('fill')" class="btn-bounce bg-slate-100 hover:bg-slate-200 text-slate-800 font-black px-4 py-3 rounded-xl text-xs shadow flex items-center justify-center gap-2">
+                    <span>📝 ملء الاستمارة إلكترونياً (عبر التبويبات)</span>
+                </button>
+            </div>
+
+            <!-- Upload Panel -->
+            <div id="pfPanelUpload" class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                <label class="text-xs font-black text-slate-700 block">رفع ملف الاستمارة المكتملة (PDF / Word / صورة):</label>
+                <input type="file" id="pfUploadFile" accept=".pdf,.doc,.docx,image/*" class="w-full border p-2.5 rounded-xl bg-white text-xs">
+                <div class="text-[11px] text-gray-500">سيتم حفظ الملف في سجل المشروع وإضافته إلى التسلسل الزمني (Timeline).</div>
+                <div class="flex justify-end pt-2">
+                    <button onclick="submitProposalUpload()" class="btn-bounce bg-emerald-800 hover:bg-emerald-700 text-white font-black px-5 py-2.5 rounded-xl text-xs shadow-md">🚀 رفع الاستمارة</button>
+                </div>
+            </div>
+
+            <!-- Fill Panel (Tabbed Form) -->
+            <div id="pfPanelFill" class="hidden space-y-4">
+                <!-- Sub-tabs -->
+                <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1.5 rounded-2xl">
+                    <button onclick="switchProposalSubTab('basic')" id="pfSubTabBasic" class="px-3 py-1.5 rounded-xl text-[11px] font-black bg-emerald-700 text-white">1. البيانات الأساسية</button>
+                    <button onclick="switchProposalSubTab('objectives')" id="pfSubTabObjectives" class="px-3 py-1.5 rounded-xl text-[11px] font-black text-slate-700 hover:bg-slate-200">2. الأهداف والنتائج</button>
+                    <button onclick="switchProposalSubTab('activities')" id="pfSubTabActivities" class="px-3 py-1.5 rounded-xl text-[11px] font-black text-slate-700 hover:bg-slate-200">3. خطة الأنشطة</button>
+                    <button onclick="switchProposalSubTab('timeline')" id="pfSubTabTimeline" class="px-3 py-1.5 rounded-xl text-[11px] font-black text-slate-700 hover:bg-slate-200">4. الجدول الزمني</button>
+                </div>
+
+                <!-- Sub-tab: Basic -->
+                <div id="pfSubPanelBasic" class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-[10px] text-gray-600 mb-1 block">اسم المنظمة / الجهة:</label>
+                            <input id="pfOrgName" class="w-full border p-2.5 rounded-xl bg-white text-xs" placeholder="اسم المنظمة">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-gray-600 mb-1 block">عنوان المشروع:</label>
+                            <input id="pfProjectTitle" class="w-full border p-2.5 rounded-xl bg-white text-xs" placeholder="عنوان المشروع">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-gray-600 mb-1 block">الموقع (المحافظة / المدينة):</label>
+                            <input id="pfLocation" class="w-full border p-2.5 rounded-xl bg-white text-xs" placeholder="الموقع">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-gray-600 mb-1 block">المدة (بالأشهر):</label>
+                            <input id="pfDuration" type="number" class="w-full border p-2.5 rounded-xl bg-white text-xs" placeholder="مثال: 12">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="text-[10px] text-gray-600 mb-1 block">الهدف العام:</label>
+                            <textarea id="pfGeneralGoal" class="w-full border p-2.5 rounded-xl bg-white text-xs h-16" placeholder="الهدف العام للمشروع"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-tab: Objectives & Results -->
+                <div id="pfSubPanelObjectives" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                    <div>
+                        <label class="text-[10px] text-gray-600 mb-1 block">الأهداف (مفصولة بفواصل):</label>
+                        <textarea id="pfObjectives" class="w-full border p-2.5 rounded-xl bg-white text-xs h-16" placeholder="الأهداف المحددة"></textarea>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-600 mb-1 block">النتائج المتوقعة (المخرجات):</label>
+                        <textarea id="pfExpectedResults" class="w-full border p-2.5 rounded-xl bg-white text-xs h-16" placeholder="المخرجات والنتائج المتوقعة"></textarea>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-600 mb-1 block">المنافع (بيئية / اجتماعية / اقتصادية):</label>
+                        <textarea id="pfBenefits" class="w-full border p-2.5 rounded-xl bg-white text-xs h-16" placeholder="المنافع"></textarea>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-600 mb-1 block">العقبات والتحديات:</label>
+                        <textarea id="pfChallenges" class="w-full border p-2.5 rounded-xl bg-white text-xs h-16" placeholder="العقبات وسبل التعامل معها"></textarea>
+                    </div>
+                </div>
+
+                <!-- Sub-tab: Activities -->
+                <div id="pfSubPanelActivities" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                    <div class="text-[11px] text-gray-500 mb-2">أدخل الأنشطة (حتى 6 أنشطة) مع مؤشر القياس والمستهدف.</div>
+                    <div id="pfActivitiesContainer" class="space-y-2"></div>
+                    <button onclick="addProposalActivity()" class="btn-bounce bg-blue-600 hover:bg-blue-500 text-white font-black px-3 py-1.5 rounded-xl text-[11px]">+ إضافة نشاط</button>
+                </div>
+
+                <!-- Sub-tab: Timeline -->
+                <div id="pfSubPanelTimeline" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                    <div class="text-[11px] text-gray-500 mb-2">السنة المشمولة بالخطة:</div>
+                    <input id="pfYear" type="number" class="w-full border p-2.5 rounded-xl bg-white text-xs" placeholder="مثال: 2027">
+                    <div class="text-[11px] text-gray-500 mt-2">سيتم توليد جدول زمني (12 شهراً) لتوثيق توزيع الأنشطة.</div>
+                </div>
+
+                <div class="flex justify-end pt-3 border-t">
+                    <button onclick="submitProposalFill()" class="btn-bounce bg-emerald-800 hover:bg-emerald-700 text-white font-black px-6 py-2.5 rounded-xl text-xs shadow-md">💾 حفظ الاستمارة في سجل المشروع</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1871,6 +1992,147 @@
                 m.classList.add('hidden');
                 m.style.display = 'none'; 
             }
+        }
+
+        // ===== Proposal Form (استمارة تقديم وتقييم المشاريع البيئية) =====
+        function switchProposalTab(tab) {
+            const uploadPanel = document.getElementById('pfPanelUpload');
+            const fillPanel = document.getElementById('pfPanelFill');
+            const tabUpload = document.getElementById('pfTabUpload');
+            const tabFill = document.getElementById('pfTabFill');
+            if (tab === 'upload') {
+                uploadPanel.classList.remove('hidden');
+                fillPanel.classList.add('hidden');
+                tabUpload.className = 'btn-bounce bg-emerald-800 text-white font-black px-4 py-3 rounded-xl text-xs shadow flex items-center justify-center gap-2';
+                tabFill.className = 'btn-bounce bg-slate-100 hover:bg-slate-200 text-slate-800 font-black px-4 py-3 rounded-xl text-xs shadow flex items-center justify-center gap-2';
+            } else {
+                uploadPanel.classList.add('hidden');
+                fillPanel.classList.remove('hidden');
+                tabUpload.className = 'btn-bounce bg-slate-100 hover:bg-slate-200 text-slate-800 font-black px-4 py-3 rounded-xl text-xs shadow flex items-center justify-center gap-2';
+                tabFill.className = 'btn-bounce bg-emerald-800 text-white font-black px-4 py-3 rounded-xl text-xs shadow flex items-center justify-center gap-2';
+            }
+        }
+
+        function switchProposalSubTab(tab) {
+            const panels = ['basic', 'objectives', 'activities', 'timeline'];
+            panels.forEach(t => {
+                const panel = document.getElementById('pfSubPanel' + t.charAt(0).toUpperCase() + t.slice(1));
+                const btn = document.getElementById('pfSubTab' + t.charAt(0).toUpperCase() + t.slice(1));
+                if (panel) panel.classList.toggle('hidden', t !== tab);
+                if (btn) {
+                    if (t === tab) {
+                        btn.className = 'px-3 py-1.5 rounded-xl text-[11px] font-black bg-emerald-700 text-white';
+                    } else {
+                        btn.className = 'px-3 py-1.5 rounded-xl text-[11px] font-black text-slate-700 hover:bg-slate-200';
+                    }
+                }
+            });
+            if (tab === 'activities') {
+                renderProposalActivities();
+            }
+        }
+
+        let proposalActivities = [];
+        function addProposalActivity() {
+            proposalActivities.push({ desc: '', indicator: '', target: '', verification: '' });
+            renderProposalActivities();
+        }
+
+        function renderProposalActivities() {
+            const container = document.getElementById('pfActivitiesContainer');
+            if (!container) return;
+            if (proposalActivities.length === 0) {
+                proposalActivities.push({ desc: '', indicator: '', target: '', verification: '' });
+            }
+            container.innerHTML = proposalActivities.map((a, i) => `
+                <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[11px] font-black text-emerald-900">النشاط ${i + 1}</span>
+                        <button onclick="removeProposalActivity(${i})" class="text-red-600 text-[10px] font-bold">حذف</button>
+                    </div>
+                    <input class="w-full border p-2 rounded-lg text-xs" placeholder="وصف النشاط" value="${a.desc}" oninput="proposalActivities[${i}].desc=this.value">
+                    <input class="w-full border p-2 rounded-lg text-xs" placeholder="مؤشر قياس الأداء" value="${a.indicator}" oninput="proposalActivities[${i}].indicator=this.value">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input class="w-full border p-2 rounded-lg text-xs" placeholder="المستهدف / الوحدة" value="${a.target}" oninput="proposalActivities[${i}].target=this.value">
+                        <input class="w-full border p-2 rounded-lg text-xs" placeholder="وسيلة التحقق" value="${a.verification}" oninput="proposalActivities[${i}].verification=this.value">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function removeProposalActivity(index) {
+            proposalActivities.splice(index, 1);
+            renderProposalActivities();
+        }
+
+        function submitProposalUpload() {
+            const fileInput = document.getElementById('pfUploadFile');
+            if (!fileInput || !fileInput.files || !fileInput.files.length) {
+                return alert('يرجى اختيار ملف الاستمارة (PDF / Word / صورة) أولاً.');
+            }
+            const file = fileInput.files[0];
+            const projId = document.getElementById('LP_projectSelect').value;
+            const p = projects.find(x => x.id === projId);
+            if (!p) return alert('يرجى اختيار مشروع من لوحة رئيس الفريق أولاً.');
+
+            if (!p.reports) p.reports = [];
+            if (!p.timeline) p.timeline = [];
+            p.reports.push(file.name);
+            const now = new Date();
+            p.timeline.unshift({
+                date: now.toLocaleDateString('ar-IQ'),
+                time: now.toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' }),
+                title: `رفع استمارة تقديم وتقييم: ${file.name}`,
+                type: 'report',
+                author: loggedInUser ? loggedInUser.name : (p.leaderName || 'رئيس الفريق')
+            });
+            localStorage.setItem('env_projects', JSON.stringify(projects));
+            renderRegisteredProjects();
+            loadProjectIntoLeaderPanel();
+            fileInput.value = '';
+            alert('تم رفع استمارة تقديم وتقييم المشروع بنجاح! 🚀');
+            closeModal('proposalFormModal');
+        }
+
+        function submitProposalFill() {
+            const orgName = document.getElementById('pfOrgName').value.trim();
+            const projectTitle = document.getElementById('pfProjectTitle').value.trim();
+            const location = document.getElementById('pfLocation').value.trim();
+            const duration = document.getElementById('pfDuration').value.trim();
+            const generalGoal = document.getElementById('pfGeneralGoal').value.trim();
+            const objectives = document.getElementById('pfObjectives').value.trim();
+            const expectedResults = document.getElementById('pfExpectedResults').value.trim();
+            const benefits = document.getElementById('pfBenefits').value.trim();
+            const challenges = document.getElementById('pfChallenges').value.trim();
+            const year = document.getElementById('pfYear').value.trim();
+
+            if (!orgName || !projectTitle) {
+                return alert('يرجى ملء الحقول الأساسية (اسم المنظمة وعنوان المشروع) على الأقل.');
+            }
+
+            const projId = document.getElementById('LP_projectSelect').value;
+            const p = projects.find(x => x.id === projId);
+            if (!p) return alert('يرجى اختيار مشروع من لوحة رئيس الفريق أولاً.');
+
+            const summary = `استمارة: ${orgName} | ${projectTitle} | ${location} | مدة: ${duration} شهر | هدف: ${generalGoal} | أهداف: ${objectives} | نتائج: ${expectedResults} | منافع: ${benefits} | تحديات: ${challenges} | سنة: ${year} | أنشطة: ${proposalActivities.length}`;
+            if (!p.reports) p.reports = [];
+            if (!p.timeline) p.timeline = [];
+            p.reports.push(`استمارة_تقديم_وتقييم_${projectTitle.replace(/\s+/g, '_')}.pdf`);
+            const now = new Date();
+            p.timeline.unshift({
+                date: now.toLocaleDateString('ar-IQ'),
+                time: now.toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' }),
+                title: `ملء استمارة تقديم وتقييم: ${projectTitle}`,
+                type: 'report',
+                author: loggedInUser ? loggedInUser.name : (p.leaderName || 'رئيس الفريق')
+            });
+            if (generalGoal) p.desc = generalGoal;
+            if (location) p.location = location;
+            localStorage.setItem('env_projects', JSON.stringify(projects));
+            renderRegisteredProjects();
+            loadProjectIntoLeaderPanel();
+            alert('تم حفظ استمارة تقديم وتقييم المشروع في سجل المشروع بنجاح! 🚀');
+            closeModal('proposalFormModal');
         }
 
         // Initial Calls
