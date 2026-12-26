@@ -1232,6 +1232,7 @@
                 if (user.status === 'pending') return alert('الحساب بانتظار الاعتماد الإداري من إدارة المنصة.');
                 
                 loggedInUser = user;
+                localStorage.setItem('env_loggedInUser', JSON.stringify(user));
                 
                 // إغلاق النافذة وتفريغ حقول الإدخال فوراً
                 closeModal('loginModal');
@@ -2314,6 +2315,18 @@
             URL.revokeObjectURL(url);
         }
 
+        // Restore active session after refresh
+        try {
+            const savedUser = localStorage.getItem('env_loggedInUser');
+            if (savedUser) {
+                loggedInUser = JSON.parse(savedUser);
+            }
+        } catch (e) {}
+        
+        if (loggedInUser) {
+            try { updateUI(); } catch (e) { console.error(e); }
+        }
+        
         // Initial Calls
         renderRegisteredProjects();
         renderUsersList();
