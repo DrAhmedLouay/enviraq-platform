@@ -8,69 +8,170 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; overflow-x: hidden; direction: rtl; text-align: right; }
-        .minister-gradient { background: linear-gradient(135deg, #032318 0%, #064e3b 60%, #021f15 100%); }
-        .page-section { display: none !important; opacity: 0; transform: translateY(8px); }
-        .page-section.active { display: block !important; opacity: 1; transform: translateY(0); animation: fadeInScale 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        .gold-border-card { border: 2px solid #d4af37 !important; }
-        .active-tab { background: #d4af37 !important; color: #032b1d !important; font-weight: 900 !important; box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35); }
         
+        /* Motion UI & Keyframe Animations */
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .minister-gradient { 
+            background: linear-gradient(135deg, #021a12 0%, #064e3b 40%, #032b1e 75%, #01140e 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        .hero-gradient {
+            background: radial-gradient(circle at 85% 15%, rgba(212, 175, 55, 0.12) 0%, transparent 45%),
+                        radial-gradient(circle at 15% 85%, rgba(5, 150, 105, 0.15) 0%, transparent 50%),
+                        linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(1.5deg); }
+        }
+        .floating-element { animation: floatSlow 5s ease-in-out infinite; }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.3), inset 0 0 10px rgba(212, 175, 55, 0.1); }
+            50% { box-shadow: 0 0 25px rgba(212, 175, 55, 0.6), inset 0 0 15px rgba(212, 175, 55, 0.2); }
+        }
+        .gold-border-card { 
+            border: 2px solid #d4af37 !important; 
+            animation: pulseGlow 4s infinite ease-in-out;
+        }
+
+        @keyframes goldShimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .shimmer-text {
+            background: linear-gradient(90deg, #d4af37 0%, #fff2b2 50%, #d4af37 100%);
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: goldShimmer 4s linear infinite;
+        }
+
         @keyframes fadeInScale {
-            0% { opacity: 0; transform: translateY(10px) scale(0.99); }
+            0% { opacity: 0; transform: translateY(14px) scale(0.985); }
             100% { opacity: 1; transform: translateY(0) scale(1); }
         }
-        .interactive-card { transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
-        .interactive-card:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.07); }
-        .btn-bounce { transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
-        .btn-bounce:hover { transform: translateY(-1px); }
-        .btn-bounce:active { transform: scale(0.95); }
-        * { transition: background-color 0.2s ease, border-color 0.2s ease; }
+        .page-section { display: none !important; opacity: 0; transform: translateY(10px); }
+        .page-section.active { display: block !important; opacity: 1; transform: translateY(0); animation: fadeInScale 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
-        /* Custom scrollbar */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        /* Micro-interactions */
+        .interactive-card { 
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1); 
+            position: relative;
+        }
+        .interactive-card:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 22px 35px -8px rgba(6, 78, 59, 0.12), 0 0 18px rgba(212, 175, 55, 0.15); 
+        }
+
+        .btn-bounce { 
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); 
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-bounce:hover { transform: translateY(-2px); box-shadow: 0 8px 16px -4px rgba(0,0,0,0.15); }
+        .btn-bounce:active { transform: scale(0.95); }
+        .btn-bounce::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 120%;
+            height: 120%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 10%, transparent 60%);
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+            transition: transform 0.4s ease, opacity 0.3s ease;
+        }
+        .btn-bounce:active::after {
+            transform: translate(-50%, -50%) scale(2);
+            opacity: 1;
+            transition: 0s;
+        }
+
+        .active-tab { 
+            background: linear-gradient(135deg, #d4af37 0%, #f4d068 100%) !important; 
+            color: #032b1d !important; 
+            font-weight: 900 !important; 
+            box-shadow: 0 4px 16px rgba(212, 175, 55, 0.45); 
+            transform: scale(1.02);
+        }
+
+        /* Carousel Transitions */
+        .carousel-track {
+            display: flex;
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            will-change: transform;
+        }
+        .carousel-slide {
+            min-width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Parallax Layer */
+        .parallax-wrap {
+            perspective: 1000px;
+            transform-style: preserve-3d;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #047857; }
     </style>
 </head>
 <body class="flex flex-col min-h-screen text-slate-800">
 
-    <!-- Header Navbar -->
-    <nav class="minister-gradient text-white shadow-xl sticky top-0 z-50 border-b border-yellow-500/30 backdrop-blur-md bg-opacity-95">
+    <!-- Header Navbar with Luxury Glassmorphism & Motion UI -->
+    <nav class="minister-gradient text-white shadow-2xl sticky top-0 z-50 border-b border-yellow-500/30 backdrop-blur-lg bg-opacity-95">
         <div class="container mx-auto px-6 py-3 flex justify-between items-center">
             
-            <!-- Right: Logos & Title -->
+            <!-- Right: Logos & Interactive Brand -->
             <div class="flex items-center gap-3 cursor-pointer group" onclick="showPage('home')">
-                <div class="p-1 bg-white/10 rounded-xl border border-yellow-500/30 group-hover:scale-105 transition shadow-sm">
-                    <img src="iraq-eagle.png" alt="النسر الجمهوري" class="h-11 w-auto object-contain filter drop-shadow" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Coat_of_arms_of_Iraq.svg/200px-Coat_of_arms_of_Iraq.svg.png'">
+                <div class="p-1.5 bg-white/10 rounded-2xl border border-yellow-500/40 group-hover:scale-105 transition shadow-sm group-hover:border-yellow-400">
+                    <img src="iraq-eagle.png" alt="النسر الجمهوري" class="h-11 w-auto object-contain filter drop-shadow group-hover:rotate-1 transition" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Coat_of_arms_of_Iraq.svg/200px-Coat_of_arms_of_Iraq.svg.png'">
                 </div>
-                <div class="h-8 w-0.5 bg-yellow-500 shadow-sm mx-0.5"></div>
-                <div class="relative bg-white rounded-full p-1 border-2 border-yellow-500 shadow-sm flex items-center justify-center group-hover:rotate-6 transition">
+                <div class="h-9 w-0.5 bg-gradient-to-b from-yellow-400 to-yellow-600 shadow-sm mx-0.5 rounded-full"></div>
+                <div class="relative bg-white rounded-full p-1 border-2 border-yellow-500 shadow-md flex items-center justify-center group-hover:rotate-12 transition">
                     <img src="env-logo.png" alt="شعار وزارة البيئة" class="h-9 w-9 object-contain rounded-full" onerror="this.src='https://i.ibb.co/Xz99ZfC/logo-env.png'">
                 </div>
                 <div class="flex flex-col text-right mr-1">
-                    <span class="text-xs font-semibold text-emerald-200 leading-tight">جمهورية العراق</span>
-                    <span class="text-xl font-black text-yellow-400 tracking-tight leading-none mt-0.5">وزارة البيئة</span>
+                    <span class="text-[11px] font-bold text-emerald-200 tracking-wide">جمهورية العراق</span>
+                    <span class="text-xl font-black text-yellow-400 tracking-tight leading-none mt-0.5 drop-shadow">وزارة البيئة</span>
                 </div>
             </div>
 
-            <!-- Center: Navigation Tabs -->
-            <div id="navLinks" class="hidden lg:flex items-center gap-2 bg-black/25 p-1 rounded-full text-sm">
-                <button id="nav-home" onclick="showPage('home')" class="px-6 py-1.5 rounded-full font-bold active-tab transition">الرئيسية</button>
-                <button id="nav-registered" onclick="showPage('registeredProjects')" class="px-6 py-1.5 rounded-full font-bold text-white hover:text-yellow-300 transition">المشاريع المسجلة</button>
-                <button id="nav-leaderPanel" onclick="showPage('leaderPanel')" class="hidden px-6 py-1.5 rounded-full font-bold text-white hover:text-yellow-300 transition">🛠️ لوحة رئيس الفريق</button>
-                <button id="nav-users" onclick="showPage('usersManagement')" class="hidden px-6 py-1.5 rounded-full font-bold text-white hover:text-yellow-300 transition">إدارة الكادر والمشرفين</button>
+            <!-- Center: Interactive Navigation Tabs with Motion Indicators -->
+            <div id="navLinks" class="hidden lg:flex items-center gap-1.5 bg-black/35 p-1.5 rounded-full border border-white/10 text-sm shadow-inner">
+                <button id="nav-home" onclick="showPage('home')" class="px-5 py-1.5 rounded-full font-bold active-tab transition">الرئيسية</button>
+                <button id="nav-registered" onclick="showPage('registeredProjects')" class="px-5 py-1.5 rounded-full font-bold text-white hover:text-yellow-300 transition">المشاريع المسجلة</button>
+                <button id="nav-leaderPanel" onclick="showPage('leaderPanel')" class="hidden px-5 py-1.5 rounded-full font-bold text-white hover:text-yellow-300 transition">🛠️ لوحة رئيس الفريق</button>
+                <button id="nav-users" onclick="showPage('usersManagement')" class="hidden px-5 py-1.5 rounded-full font-bold text-white hover:text-yellow-300 transition">إدارة الكادر والمشرفين</button>
             </div>
 
-            <!-- Left: Actions & Login -->
+            <!-- Left: Actions & Status & Login -->
             <div class="flex gap-2.5 items-center">
-                <div id="userInfo" class="hidden text-right text-xs">
+                <div id="userInfo" class="hidden text-right text-xs bg-white/10 px-3 py-1.5 rounded-2xl border border-white/15">
                     <span id="userNameDisplay" class="block font-black text-yellow-400"></span>
-                    <span id="userRoleBadge" class="inline-block bg-yellow-500 text-green-950 font-black px-2 py-0.5 rounded text-[10px]"></span>
+                    <span id="userRoleBadge" class="inline-block bg-yellow-500 text-green-950 font-black px-2 py-0.5 rounded-md text-[10px] mt-0.5"></span>
                 </div>
-                <button id="createSupervisorBtn" onclick="openModal('createSupervisorModal')" class="hidden btn-bounce bg-blue-600 hover:bg-blue-500 text-white font-black px-3.5 py-2 rounded-xl text-xs shadow transition flex items-center gap-1">+ مشرف</button>
-                <button id="createProjectHeaderBtn" onclick="openCreateProjectModal()" class="hidden btn-bounce bg-yellow-500 hover:bg-yellow-400 text-green-950 font-black px-3.5 py-2 rounded-xl text-xs shadow transition flex items-center gap-1">+ مشروع جديد</button>
-                <button id="authBtn" onclick="openModal('loginModal')" class="btn-bounce bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2 rounded-xl text-xs border border-white/20 transition">تسجيل الدخول</button>
-                <button id="regHeaderBtn" onclick="openModal('registerModal')" class="btn-bounce bg-yellow-500 hover:bg-yellow-400 text-green-950 font-black px-4 py-2 rounded-xl text-xs shadow transition">+ إنشاء حساب</button>
+                <button id="createSupervisorBtn" onclick="openModal('createSupervisorModal')" class="hidden btn-bounce bg-blue-600 hover:bg-blue-500 text-white font-black px-3.5 py-2 rounded-xl text-xs shadow-md transition flex items-center gap-1">
+                    <span>+ مشرف</span>
+                </button>
+                <button id="createProjectHeaderBtn" onclick="openCreateProjectModal()" class="hidden btn-bounce bg-gradient-to-r from-yellow-500 to-yellow-400 hover:from-yellow-400 hover:to-yellow-300 text-green-950 font-black px-3.5 py-2 rounded-xl text-xs shadow-md transition flex items-center gap-1">
+                    <span>+ مشروع جديد</span>
+                </button>
+                <button id="authBtn" onclick="openModal('loginModal')" class="btn-bounce bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2 rounded-xl text-xs border border-white/20 transition backdrop-blur-sm">تسجيل الدخول</button>
+                <button id="regHeaderBtn" onclick="openModal('registerModal')" class="btn-bounce bg-yellow-500 hover:bg-yellow-400 text-green-950 font-black px-4 py-2 rounded-xl text-xs shadow-md transition">+ إنشاء حساب</button>
             </div>
         </div>
     </nav>
@@ -78,42 +179,158 @@
     <!-- Main Content Area -->
     <main class="flex-grow container mx-auto px-6 py-8 max-w-6xl">
 
-        <!-- SECTION 1: HOME -->
-        <section id="home" class="page-section active">
-            <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 interactive-card">
-                <div class="space-y-3">
-                    <div class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">
-                        <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-                        <span id="welcomeHeader">المنصة الوطنية المعتمدة لاستقبال المشاريع</span>
+        <!-- SECTION 1: HOME (Interactive Hero + Carousel + Parallax + Stats) -->
+        <section id="home" class="page-section active space-y-8">
+            
+            <!-- Hero Banner with Parallax Depth & Golden Embellishments -->
+            <div id="heroSection" class="hero-gradient rounded-3xl p-8 border border-emerald-100 shadow-xl relative overflow-hidden interactive-card">
+                <!-- Floating Decorative Ambient Orbs for Parallax Depth -->
+                <div id="parallaxOrb1" class="absolute -top-12 -right-12 w-64 h-64 bg-emerald-400/20 rounded-full blur-3xl pointer-events-none transition-transform duration-300"></div>
+                <div id="parallaxOrb2" class="absolute -bottom-16 -left-16 w-72 h-72 bg-yellow-400/20 rounded-full blur-3xl pointer-events-none transition-transform duration-300"></div>
+
+                <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                    <div class="space-y-3.5 max-w-2xl">
+                        <div class="inline-flex items-center gap-2 bg-emerald-900/10 text-emerald-900 border border-emerald-300/60 text-xs font-black px-3.5 py-1.5 rounded-full shadow-sm">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-ping"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 -mr-4"></span>
+                            <span>المنصة الوطنية المعتمدة لاستقبال وإدارة المشاريع البيئية</span>
+                        </div>
+                        <h1 class="text-3xl md:text-4xl font-black text-slate-900 leading-tight">
+                            بوابة المشاريع البيئية المستدامة
+                            <span class="block text-xl md:text-2xl text-emerald-800 font-bold mt-1">رؤية وطنية نحو عراق أخضر ومستدام</span>
+                        </h1>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            نظام بيئي موحد تشرف عليه <b>وزارة البيئة العراقية</b> لتنسيق ومتابعة تنفيذ المشاريع والمبادرات الحيوية، إدارة التقارير الميدانية والمصورة، وتوفير رقابة لحظية عبر ممثلين وزاريين وفرق عمل متخصصة.
+                        </p>
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button onclick="showPage('registeredProjects')" class="btn-bounce bg-emerald-800 hover:bg-emerald-700 text-white font-black px-5 py-2.5 rounded-xl text-xs shadow-md flex items-center gap-2">
+                                <span>📋 استعراض سجل المشاريع</span>
+                                <span>←</span>
+                            </button>
+                            <button onclick="openModal('registerModal')" class="btn-bounce bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-200 font-black px-5 py-2.5 rounded-xl text-xs shadow-sm">
+                                <span>+ تسجيل فريق أو مدير مشروع جديد</span>
+                            </button>
+                        </div>
                     </div>
-                    <h1 class="text-3xl font-black text-gray-900">بوابة المشاريع البيئية المستدامة</h1>
-                    <p class="text-gray-600 text-sm max-w-2xl leading-relaxed" id="welcomeSub">
-                        نظام موحد ترعاه <b>وزارة البيئة</b> لاستقبال المقترحات، رفع التقارير المصورة، ومتابعة تنفيذ المبادرات الميدانية تحت إشراف ممثل رسمي معتمد ومتابعة إدارة المنصة.
-                    </p>
+
+                    <!-- Right Emblem Showcase with Floating Motion -->
+                    <div class="hidden md:flex flex-col items-center justify-center p-6 bg-white/80 rounded-2xl border border-yellow-500/40 shadow-lg floating-element backdrop-blur-sm">
+                        <img src="env-logo.png" alt="شعار البيئة" class="h-24 w-24 object-contain filter drop-shadow-md" onerror="this.src='https://i.ibb.co/Xz99ZfC/logo-env.png'">
+                        <span class="text-xs font-black text-emerald-900 mt-2">وزارة البيئة</span>
+                        <span class="text-[10px] text-gray-500 font-bold">جمهورية العراق</span>
+                    </div>
                 </div>
-                <div id="quickActionBanner" class="hidden flex-shrink-0"></div>
             </div>
 
-            <!-- Stats 3 Cards Row -->
+            <!-- CAROUSEL / SLIDER: المعرض التفاعلي للمشاريع البيئية الكبرى -->
+            <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-lg relative overflow-hidden interactive-card">
+                <div class="flex justify-between items-center mb-4 pb-3 border-b border-gray-100">
+                    <div class="flex items-center gap-2">
+                        <span class="p-2 bg-emerald-100 text-emerald-800 rounded-xl text-base">🌿</span>
+                        <div>
+                            <h2 class="text-lg font-black text-slate-900">المشاريع والمبادرات البيئية الريادية في العراق</h2>
+                            <p class="text-xs text-gray-500">معرض تفاعلي لأبرز المبادرات الوطنية تحت رعاية وزارة البيئة</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Carousel Controls -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="prevSlide()" class="btn-bounce w-9 h-9 rounded-full bg-slate-100 hover:bg-emerald-800 hover:text-white flex items-center justify-center text-slate-700 font-black transition shadow-sm" title="السابق">
+                            →
+                        </button>
+                        <button onclick="nextSlide()" class="btn-bounce w-9 h-9 rounded-full bg-slate-100 hover:bg-emerald-800 hover:text-white flex items-center justify-center text-slate-700 font-black transition shadow-sm" title="التالي">
+                            ←
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Carousel Viewport -->
+                <div class="overflow-hidden rounded-2xl relative" id="carouselViewport" onmouseenter="pauseCarousel()" onmouseleave="resumeCarousel()">
+                    <div id="carouselTrack" class="carousel-track">
+                        
+                        <!-- Slide 1: أطراف ذي قار والحزام الأخضر -->
+                        <div class="carousel-slide relative h-72 rounded-2xl overflow-hidden group">
+                            <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=1200&q=80" alt="الحزام الأخضر" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/40 to-transparent p-6 flex flex-col justify-end text-white">
+                                <span class="bg-yellow-500 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full w-max mb-2">مشروع استراتيجي معتمد</span>
+                                <h3 class="text-xl font-black text-yellow-300">مكافحة التصحر وإنشاء الحزام الأخضر في أطراف ذي قار</h3>
+                                <p class="text-xs text-slate-200 max-w-xl mt-1 line-clamp-2">تثبيت الكثبان الرملية، زراعة مصدات الرياح بالأشجار الحرجية، وتأهيل قنوات الري بالتنقيط للحد من العواصف الغبارية.</p>
+                                <div class="flex items-center gap-4 mt-3 text-xs">
+                                    <span class="text-emerald-300 font-bold">📍 المحافظة: ذي قار</span>
+                                    <span class="text-gray-300">👨‍💼 الإشراف: ممثل وزارة البيئة</span>
+                                    <button onclick="viewProjectDetails('IQ-ENV-1001')" class="btn-bounce bg-emerald-600 hover:bg-emerald-500 text-white font-black px-3.5 py-1 rounded-xl text-[11px] shadow mr-auto">فتح تفاصيل المشروع</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Slide 2: إنعاش وتأهيل الأهوار -->
+                        <div class="carousel-slide relative h-72 rounded-2xl overflow-hidden group">
+                            <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80" alt="أهوار العراق" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/40 to-transparent p-6 flex flex-col justify-end text-white">
+                                <span class="bg-emerald-500 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full w-max mb-2">مبادرة التنوع الأحيائي</span>
+                                <h3 class="text-xl font-black text-emerald-300">مشروع الإنعاش المائي وحماية التنوع الإحيائي في أهوار الجبايش</h3>
+                                <p class="text-xs text-slate-200 max-w-xl mt-1 line-clamp-2">رصد الإطلاقات المائية، حماية الطيور المهاجرة والأسماك المتوطنة، وتأهيل النظم الإيكولوجية في مناطق التراث العالمي.</p>
+                                <div class="flex items-center gap-4 mt-3 text-xs">
+                                    <span class="text-emerald-300 font-bold">📍 المحافظة: ذي قار وميسان</span>
+                                    <span class="text-gray-300">🌊 التمويل: صندوق حماية البيئة والتنمية</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Slide 3: رصد جودة الهواء -->
+                        <div class="carousel-slide relative h-72 rounded-2xl overflow-hidden group">
+                            <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1200&q=80" alt="رصد الهواء" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/40 to-transparent p-6 flex flex-col justify-end text-white">
+                                <span class="bg-blue-500 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full w-max mb-2">الرصد والرقابة البيئية</span>
+                                <h3 class="text-xl font-black text-blue-300">الشبكة الوطنية الذكية لرصد جودة الهواء والانبعاثات</h3>
+                                <p class="text-xs text-slate-200 max-w-xl mt-1 line-clamp-2">نشر محطات استشعار لحظية لقياس الغازات والجسيمات الدقيقة PM2.5 حول المجمعات الصناعية والمدن الرئيسية في بغداد.</p>
+                                <div class="flex items-center gap-4 mt-3 text-xs">
+                                    <span class="text-blue-300 font-bold">📍 المحافظة: بغداد والمحافظات</span>
+                                    <span class="text-gray-300">🛰️ التقنية: الاستشعار عن بعد وإنترنت الأشياء</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Carousel Dots Pagination -->
+                <div class="flex justify-center items-center gap-2 mt-4" id="carouselDots">
+                    <button onclick="goToSlide(0)" class="w-8 h-2 rounded-full bg-emerald-700 transition-all duration-300" id="dot-0"></button>
+                    <button onclick="goToSlide(1)" class="w-2.5 h-2 rounded-full bg-gray-300 transition-all duration-300" id="dot-1"></button>
+                    <button onclick="goToSlide(2)" class="w-2.5 h-2 rounded-full bg-gray-300 transition-all duration-300" id="dot-2"></button>
+                </div>
+            </div>
+
+            <!-- Stats 3 Cards Row with Micro-interactions & Luminous Badges -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-right">
-                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex justify-between items-end interactive-card">
-                    <div class="text-3xl font-black text-blue-600" id="stat-total">12</div>
-                    <div class="text-xs font-bold text-gray-400">إجمالي المشاريع المسجلة</div>
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex justify-between items-end interactive-card group">
+                    <div>
+                        <div class="text-4xl font-black text-blue-600 group-hover:scale-110 transition origin-right" id="stat-total">12</div>
+                        <div class="text-xs font-bold text-gray-500 mt-1">إجمالي المشاريع المسجلة</div>
+                    </div>
+                    <div class="p-3 bg-blue-50 text-blue-700 rounded-2xl text-xl">📊</div>
                 </div>
-                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex justify-between items-end interactive-card">
-                    <div class="text-3xl font-black text-green-600" id="stat-approved">8</div>
-                    <div class="text-xs font-bold text-gray-400">مشاريع معتمدة رسمياً</div>
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex justify-between items-end interactive-card group">
+                    <div>
+                        <div class="text-4xl font-black text-green-600 group-hover:scale-110 transition origin-right" id="stat-approved">8</div>
+                        <div class="text-xs font-bold text-gray-500 mt-1">مشاريع معتمدة رسمياً</div>
+                    </div>
+                    <div class="p-3 bg-green-50 text-green-700 rounded-2xl text-xl">✅</div>
                 </div>
-                <div class="bg-white rounded-2xl p-6 gold-border-card shadow-sm flex justify-between items-end interactive-card">
-                    <div class="text-3xl font-black text-yellow-600" id="stat-pending">4</div>
-                    <div class="text-xs font-bold text-gray-400">مشاريع قيد التقييم والإشراف</div>
+                <div class="bg-white rounded-2xl p-6 gold-border-card shadow-sm flex justify-between items-end interactive-card group">
+                    <div>
+                        <div class="text-4xl font-black text-yellow-600 group-hover:scale-110 transition origin-right" id="stat-pending">4</div>
+                        <div class="text-xs font-bold text-gray-500 mt-1">مشاريع قيد التقييم والإشراف</div>
+                    </div>
+                    <div class="p-3 bg-yellow-50 text-yellow-700 rounded-2xl text-xl">⏳</div>
                 </div>
             </div>
         </section>
 
         <!-- SECTION 2: REGISTERED PROJECTS -->
         <section id="registeredProjects" class="page-section">
-            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 interactive-card">
+            <div class="bg-white rounded-3xl p-8 shadow-xl border border-gray-100 interactive-card">
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 pb-4 border-b">
                     <div>
                         <h2 class="text-2xl font-black text-gray-900">سجل المشاريع البيئية المعتمدة والتقارير</h2>
@@ -148,7 +365,7 @@
 
         <!-- SECTION 3: LEADER PANEL (لوحة تحكم رئيس الفريق مع رفع الملفات الحقيقية) -->
         <section id="leaderPanel" class="page-section">
-            <div class="bg-white rounded-2xl p-8 shadow-xl border-t-8 border-emerald-800 interactive-card">
+            <div class="bg-white rounded-3xl p-8 shadow-xl border-t-8 border-emerald-800 interactive-card">
                 <div class="flex justify-between items-center mb-6 pb-3 border-b">
                     <div>
                         <h2 class="text-2xl font-black text-emerald-900">🛠️ لوحة تحكم رئيس الفريق (رفع الملفات والتقارير الميدانية)</h2>
@@ -206,7 +423,7 @@
 
         <!-- SECTION 4: USERS MANAGEMENT -->
         <section id="usersManagement" class="page-section">
-            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 interactive-card">
+            <div class="bg-white rounded-3xl p-8 shadow-xl border border-gray-100 interactive-card">
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 pb-4 border-b">
                     <div>
                         <h2 class="text-2xl font-black text-gray-900">إدارة الكادر والمشرفين المسجلين</h2>
@@ -240,8 +457,8 @@
     </main>
 
     <!-- Modal: Project Detailed View & Edit & Upload & Timeline -->
-    <div id="projectDetailsModal" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
-        <div class="bg-white w-full max-w-4xl rounded-3xl p-8 shadow-2xl max-h-[92vh] overflow-y-auto border-t-8 border-emerald-800">
+    <div id="projectDetailsModal" class="fixed inset-0 bg-slate-900/75 hidden items-center justify-center p-4 z-[200] backdrop-blur-md transition-opacity">
+        <div class="bg-white w-full max-w-4xl rounded-3xl p-8 shadow-2xl max-h-[92vh] overflow-y-auto border-t-8 border-emerald-800 animate-[fadeInScale_0.3s_ease]">
             
             <!-- Modal Header -->
             <div class="flex justify-between items-start mb-6 border-b pb-4">
@@ -403,7 +620,7 @@
                     </div>
                 </div>
 
-                <!-- Chronological Timeline -->
+                <!-- Chronological Timeline with Motion Nodes -->
                 <div class="border-t pt-4">
                     <h4 class="text-sm font-black text-slate-800 mb-3 flex items-center gap-1.5">
                         <span>⏳ التسلسل الزمني للملفات والتقارير المرفوعة (Timeline)</span>
@@ -431,20 +648,21 @@
     </div>
 
     <!-- Modal: Login -->
-    <div id="loginModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
-        <div class="bg-white w-full max-w-sm rounded-2xl p-6 shadow-2xl text-center">
+    <div id="loginModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200] backdrop-blur-md">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center animate-[fadeInScale_0.25s_ease]">
+            <div class="w-12 h-12 bg-emerald-100 text-emerald-800 rounded-2xl flex items-center justify-center mx-auto mb-3 text-xl font-black">🔐</div>
             <h2 class="text-lg font-black text-gray-900 mb-1">تسجيل الدخول الموحد</h2>
             <p class="text-[11px] text-gray-500 mb-4">الدخول بحساب المشرف، مدير المشروع، أو الإدارة</p>
             <input type="text" id="loginUser" placeholder="اسم المستخدم أو البريد" class="w-full border p-3 rounded-xl bg-gray-50 mb-2 text-xs font-bold outline-none focus:border-emerald-600">
             <input type="password" id="loginPass" placeholder="كلمة المرور" class="w-full border p-3 rounded-xl bg-gray-50 mb-4 text-xs font-bold outline-none focus:border-emerald-600">
-            <button onclick="attemptLogin()" class="w-full btn-bounce bg-emerald-800 hover:bg-emerald-700 text-white py-3 rounded-xl font-black text-xs shadow">دخول</button>
+            <button onclick="attemptLogin()" class="w-full btn-bounce bg-emerald-800 hover:bg-emerald-700 text-white py-3 rounded-xl font-black text-xs shadow-md">دخول</button>
             <button onclick="closeModal('loginModal')" class="mt-3 text-gray-400 text-xs font-bold block mx-auto hover:text-gray-600">إلغاء</button>
         </div>
     </div>
 
     <!-- Modal: Register Project Leader -->
-    <div id="registerModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
-        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div id="registerModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200] backdrop-blur-md">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto animate-[fadeInScale_0.25s_ease]">
             <h2 class="text-lg font-black text-gray-900 mb-1">تسجيل مدير مشروع / رئيس فريق جديد</h2>
             <p class="text-[11px] text-gray-500 mb-4">إنشاء حساب رئيس فريق لربطه بالمشاريع البيئية ورفع التقارير الميدانية.</p>
             <form id="detailedRegForm" onsubmit="handleRegistration(event)" class="space-y-3 font-bold text-xs text-right">
@@ -462,8 +680,8 @@
     </div>
 
     <!-- Modal: Create Supervisor -->
-    <div id="createSupervisorModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
-        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl">
+    <div id="createSupervisorModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200] backdrop-blur-md">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl animate-[fadeInScale_0.25s_ease]">
             <h2 class="text-lg font-black text-gray-900 mb-1">إنشاء حساب مشرف وزاري جديد</h2>
             <p class="text-[11px] text-gray-500 mb-4">إضافة ممثل رسمي معتمد عن وزارة البيئة لتعيينه للإشراف على المشاريع.</p>
             <form id="supervisorCreateForm" onsubmit="handleSupervisorCreate(event)" class="space-y-3 font-bold text-xs">
@@ -478,8 +696,8 @@
     </div>
 
     <!-- Modal: Create Project (مع تعيين المشرف ورئيس الفريق من الحسابات المسجلة) -->
-    <div id="createProjectModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
-        <div class="bg-white w-full max-w-2xl rounded-2xl p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div id="createProjectModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200] backdrop-blur-md">
+        <div class="bg-white w-full max-w-2xl rounded-3xl p-8 shadow-2xl max-h-[90vh] overflow-y-auto animate-[fadeInScale_0.25s_ease]">
             <div class="flex justify-between items-center mb-4 border-b pb-3">
                 <div>
                     <h2 class="text-lg font-black text-gray-900">إنشاء مشروع بيئي جديد</h2>
@@ -534,20 +752,20 @@
                     <input type="text" id="cpMembers" placeholder="أعضاء الفريق مفصولين بفواصل" class="w-full border p-3 rounded-xl bg-gray-50 outline-none focus:border-emerald-600">
                 </div>
                 
-                <button type="submit" class="md:col-span-2 btn-bounce bg-emerald-800 hover:bg-emerald-700 text-white py-3.5 rounded-xl font-black mt-2 shadow">حفظ ونشر المشروع</button>
+                <button type="submit" class="md:col-span-2 btn-bounce bg-emerald-800 hover:bg-emerald-700 text-white py-3.5 rounded-xl font-black mt-2 shadow-md">حفظ ونشر المشروع</button>
             </form>
             <button onclick="closeModal('createProjectModal')" class="w-full mt-3 text-gray-400 text-xs font-bold hover:text-gray-600">إلغاء</button>
         </div>
     </div>
 
     <!-- Footer -->
-    <footer class="bg-[#0b132b] text-white py-5 text-center text-xs space-y-1">
-        <p class="font-bold text-[#d4af37]">جمهورية العراق - وزارة البيئة</p>
-        <p class="text-gray-300 text-[12px]">تصميم وتطوير المهندس الاستشاري الدكتور احمد لؤي احمد</p>
+    <footer class="bg-[#0b132b] text-white py-6 text-center text-xs space-y-1.5 border-t border-yellow-500/20">
+        <p class="font-bold text-[#d4af37] text-sm">جمهورية العراق - وزارة البيئة</p>
+        <p class="text-gray-300 text-[12px] font-medium tracking-wide">تصميم وتطوير المهندس الاستشاري الدكتور احمد لؤي احمد</p>
         <p class="text-gray-400 text-[11px]">المنصة الوطنية لاستقبال وإدارة المشاريع البيئية © 2027</p>
     </footer>
 
-    <!-- Logic Script -->
+    <!-- Logic Script & Interactive Motion Controllers -->
     <script>
         const defaultUsers = [
             { id: 1, username: 'drahmedlouay', pass: '12345678', role: 'manager', name: 'د. احمد لؤي احمد', status: 'active', email: 'drahmed@env.gov.iq', phone: '07700000001', province: 'بغداد', city: 'الكرخ' },
@@ -588,6 +806,77 @@
         let projects = JSON.parse(localStorage.getItem('env_projects')) || initialProjectsData;
         let loggedInUser = null;
         let currentActiveProjectId = null;
+
+        /* Carousel Controller with Auto-Play & Keyframes */
+        let currentSlide = 0;
+        const totalSlides = 3;
+        let carouselInterval = null;
+
+        function updateCarousel() {
+            const track = document.getElementById('carouselTrack');
+            if (track) {
+                track.style.transform = `translateX(${currentSlide * 100}%)`;
+            }
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                if (dot) {
+                    if (i === currentSlide) {
+                        dot.className = "w-8 h-2 rounded-full bg-emerald-700 transition-all duration-300";
+                    } else {
+                        dot.className = "w-2.5 h-2 rounded-full bg-gray-300 transition-all duration-300";
+                    }
+                }
+            }
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            updateCarousel();
+        }
+
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+            updateCarousel();
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateCarousel();
+        }
+
+        function startCarouselAuto() {
+            if (carouselInterval) clearInterval(carouselInterval);
+            carouselInterval = setInterval(nextSlide, 5500);
+        }
+
+        function pauseCarousel() {
+            if (carouselInterval) clearInterval(carouselInterval);
+        }
+
+        function resumeCarousel() {
+            startCarouselAuto();
+        }
+
+        /* Mouse Parallax Effect on Hero Section */
+        const hero = document.getElementById('heroSection');
+        if (hero) {
+            hero.addEventListener('mousemove', (e) => {
+                const rect = hero.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                
+                const orb1 = document.getElementById('parallaxOrb1');
+                const orb2 = document.getElementById('parallaxOrb2');
+                if (orb1) orb1.style.transform = `translate(${x * 35}px, ${y * 35}px)`;
+                if (orb2) orb2.style.transform = `translate(${x * -35}px, ${y * -35}px)`;
+            });
+            hero.addEventListener('mouseleave', () => {
+                const orb1 = document.getElementById('parallaxOrb1');
+                const orb2 = document.getElementById('parallaxOrb2');
+                if (orb1) orb1.style.transform = `translate(0px, 0px)`;
+                if (orb2) orb2.style.transform = `translate(0px, 0px)`;
+            });
+        }
 
         function attemptLogin() {
             const u = document.getElementById('loginUser').value.trim();
@@ -847,7 +1136,7 @@
             const isManager = loggedInUser && loggedInUser.role === 'manager';
 
             table.innerHTML = data.map(p => `
-                <tr class="hover:bg-gray-50 border-b transition">
+                <tr class="hover:bg-emerald-50/40 border-b transition">
                     <td class="p-4 text-xs font-mono font-bold text-gray-500">${p.id}</td>
                     <td class="p-4 font-black text-slate-800">${p.name}</td>
                     <td class="p-4 text-xs text-blue-900 font-bold">${p.leaderName || p.leader || 'غير محدد'}</td>
@@ -860,7 +1149,7 @@
                         }">${p.status}</span>
                     </td>
                     <td class="p-4 text-center">
-                        <button onclick="viewProjectDetails('${p.id}')" class="btn-bounce bg-emerald-50 hover:bg-emerald-800 hover:text-white text-emerald-900 font-bold px-3 py-1.5 rounded-xl text-xs border border-emerald-200 shadow-sm">
+                        <button onclick="viewProjectDetails('${p.id}')" class="btn-bounce bg-emerald-50 hover:bg-emerald-800 hover:text-white text-emerald-900 font-bold px-3.5 py-1.5 rounded-xl text-xs border border-emerald-200 shadow-sm">
                             التفاصيل والتقارير
                         </button>
                     </td>
@@ -963,8 +1252,8 @@
             const imagesBox = document.getElementById('pdImages');
             if (p.images && p.images.length) {
                 imagesBox.innerHTML = p.images.map(img => `
-                    <div class="relative group flex-shrink-0">
-                        <img src="${img}" class="h-20 w-32 object-cover rounded-xl border border-gray-200 shadow-sm group-hover:scale-105 transition" onerror="this.src='https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=300'">
+                    <div class="relative group flex-shrink-0 cursor-pointer">
+                        <img src="${img}" class="h-20 w-32 object-cover rounded-xl border border-gray-200 shadow-sm group-hover:scale-105 group-hover:shadow-md transition duration-300" onerror="this.src='https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=300'">
                     </div>
                 `).join('');
             } else {
@@ -976,7 +1265,7 @@
             docsBox.innerHTML = (p.docs && p.docs.length) ? p.docs.map(d => `
                 <div class="bg-gray-100 hover:bg-gray-200 p-2.5 rounded-xl text-xs font-bold text-slate-800 flex items-center justify-between transition">
                     <span>📄 ${d}</span>
-                    <span class="text-[10px] text-emerald-700 bg-white px-2 py-0.5 rounded">معتمد</span>
+                    <span class="text-[10px] text-emerald-700 bg-white px-2 py-0.5 rounded shadow-sm">معتمد</span>
                 </div>
             `).join('') : '<span class="text-gray-400 italic text-xs">لا توجد وثائق تأسيسية.</span>';
 
@@ -988,12 +1277,12 @@
                 </div>
             `).join('') : '<span class="text-gray-400 italic text-xs">لا توجد تقارير دورية مرفوعة.</span>';
 
-            // التسلسل الزمني للملفات والتقارير
+            // التسلسل الزمني للملفات والتقارير مع Motion Nodes
             const timelineBox = document.getElementById('pdTimeline');
             if (p.timeline && p.timeline.length) {
                 timelineBox.innerHTML = p.timeline.map(t => `
-                    <div class="relative pr-4 pb-2 border-b border-gray-100 last:border-0">
-                        <span class="absolute -right-[27px] top-1 w-3.5 h-3.5 bg-emerald-600 rounded-full border-2 border-white shadow-sm"></span>
+                    <div class="relative pr-4 pb-2 border-b border-gray-100 last:border-0 group hover:pr-5 transition-all duration-200">
+                        <span class="absolute -right-[27px] top-1 w-3.5 h-3.5 bg-emerald-600 rounded-full border-2 border-white shadow-sm group-hover:scale-125 group-hover:bg-yellow-500 transition"></span>
                         <div class="flex items-center gap-2 text-[10px] text-gray-400 font-mono">
                             <span>📅 ${t.date}</span>
                             ${t.time ? `<span>⏰ ${t.time}</span>` : ''}
@@ -1108,7 +1397,7 @@
             const isManager = loggedInUser && loggedInUser.role === 'manager';
 
             table.innerHTML = users.map(u => `
-                <tr class="border-b hover:bg-gray-50 transition">
+                <tr class="border-b hover:bg-emerald-50/30 transition">
                     <td class="p-4 text-gray-800 font-bold">${u.name}<br><span class="text-xs text-emerald-700 font-mono">@${u.username}</span></td>
                     <td class="p-4 text-xs text-gray-500 font-bold">${u.email || 'n/a'}<br>${u.phone || ''}</td>
                     <td class="p-4 text-xs text-gray-600 font-bold">${u.province || ''} / ${u.city || ''}</td>
@@ -1318,6 +1607,7 @@
         updateStats();
         populateDropdowns();
         populateLeaderPanelDropdown();
+        startCarouselAuto();
     </script>
 </body>
 </html>
