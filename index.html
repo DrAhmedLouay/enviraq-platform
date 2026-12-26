@@ -1120,10 +1120,6 @@
                         <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-bold cursor-pointer hover:bg-emerald-50"><input type="checkbox" id="pfSupFunding" class="w-4 h-4"> دعم للحصول على تمويل دولي</label>
                     </div>
                     <div>
-                        <label class="text-[10px] text-gray-600 mb-1 block">تفاصيل الدعم المطلوب من الوزارة:</label>
-                        <textarea id="pfSupportDetails" class="w-full border p-2.5 rounded-xl bg-white text-xs h-16" placeholder="تفاصيل الدعم المطلوب"></textarea>
-                    </div>
-                    <div>
                         <label class="text-[10px] text-gray-600 mb-1 block">جهة التمويل الدولي المقترحة:</label>
                         <input id="pfIntlFundingAgency" class="w-full border p-2.5 rounded-xl bg-white text-xs" placeholder="اسم الجهة/ال organization">
                     </div>
@@ -2299,7 +2295,6 @@
             if (document.getElementById('pfSupTech').checked) supportTypes.push('دعم فني');
             if (document.getElementById('pfSupLogistics').checked) supportTypes.push('دعم لوجستي');
             if (document.getElementById('pfSupFunding').checked) supportTypes.push('دعم للحصول على تمويل دولي');
-            const supportDetails = document.getElementById('pfSupportDetails').value.trim();
             const intlFundingAgency = document.getElementById('pfIntlFundingAgency').value.trim();
             const intlFundingAmount = document.getElementById('pfIntlFundingAmount').value.trim();
             const supMinistryFunding = document.getElementById('pfSupMinistryFunding').checked;
@@ -2316,7 +2311,7 @@
             const p = projects.find(x => x.id === projId);
             if (!p) return alert('يرجى اختيار مشروع من لوحة رئيس الفريق أولاً.');
 
-            const summary = `استمارة: ${orgName} (تسجيل: ${orgRegNumber}) | ${projectTitle} | ${location} | مدة: ${duration} | اتصال: ${contactPerson} | هدف: ${generalGoal} | نبذة: ${orgBrief} | مشكلة: ${problemStatement} | موافقات: ${approvals} | محاور: ${axes.join(', ')} | أهداف: ${objectives} | نتائج: ${expectedResults} | منافع: ${benefits} | تحديات: ${challenges} | سنة: ${year} | كلفة: ${totalCost} | تمويل: ${fundingSources} | فجوة: ${fundingGap} | دعم: ${supportTypes.join(', ')} | تفاصيل الدعم: ${supportDetails} | جهة تمويل دولي: ${intlFundingAgency} | مقدار تمويل دولي: ${intlFundingAmount} | مقدار تمويل الوزارة: ${ministryFundingAmount} | مقدم: ${applicantName} | تاريخ: ${submitDate} | أنشطة: ${proposalActivities.length}`;
+            const summary = `استمارة: ${orgName} (تسجيل: ${orgRegNumber}) | ${projectTitle} | ${location} | مدة: ${duration} | اتصال: ${contactPerson} | هدف: ${generalGoal} | نبذة: ${orgBrief} | مشكلة: ${problemStatement} | موافقات: ${approvals} | محاور: ${axes.join(', ')} | أهداف: ${objectives} | نتائج: ${expectedResults} | منافع: ${benefits} | تحديات: ${challenges} | سنة: ${year} | كلفة: ${totalCost} | تمويل: ${fundingSources} | فجوة: ${fundingGap} | دعم: ${supportTypes.join(', ')} | جهة تمويل دولي: ${intlFundingAgency} | مقدار تمويل دولي: ${intlFundingAmount} | مقدار تمويل الوزارة: ${ministryFundingAmount} | مقدم: ${applicantName} | تاريخ: ${submitDate} | أنشطة: ${proposalActivities.length}`;
             if (!p.reports) p.reports = [];
             if (!p.timeline) p.timeline = [];
             const filledFormContent = encodeURIComponent(summary);
