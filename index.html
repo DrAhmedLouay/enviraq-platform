@@ -9,24 +9,42 @@
     <style>
         body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; overflow-x: hidden; direction: rtl; text-align: right; }
         .minister-gradient { background: linear-gradient(135deg, #032318 0%, #064e3b 60%, #021f15 100%); }
-        .page-section { display: none !important; }
-        .page-section.active { display: block !important; }
+        .page-section { display: none !important; opacity: 0; transform: translateY(8px); }
+        .page-section.active { display: block !important; animation: fadeInSmooth 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         .gold-border-card { border: 2px solid #d4af37 !important; }
         .active-tab { background: #d4af37 !important; color: #032b1d !important; font-weight: 900 !important; box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35); }
+
+        /* Motion UI & Micro-interactions */
+        @keyframes fadeInSmooth {
+            from { opacity: 0; transform: translateY(10px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .micro-card { transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+        .micro-card:hover { transform: translateY(-4px); box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.08); }
+        .btn-interactive { transition: all 0.2s ease; }
+        .btn-interactive:hover { transform: translateY(-1px); filter: brightness(1.05); }
+        .btn-interactive:active { transform: scale(0.96); }
+        
+        /* Modal smooth pop */
+        .modal-container { animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
     </style>
 </head>
 <body class="flex flex-col min-h-screen text-slate-800">
 
     <!-- Header Navbar -->
-    <nav class="minister-gradient text-white shadow-xl sticky top-0 z-50 border-b border-yellow-500/30">
+    <nav class="minister-gradient text-white shadow-xl sticky top-0 z-50 border-b border-yellow-500/30 backdrop-blur-md bg-opacity-95">
         <div class="container mx-auto px-6 py-3 flex justify-between items-center">
             
-            <div class="flex items-center gap-3 cursor-pointer" onclick="showPage('home')">
-                <div class="p-1 bg-white/10 rounded-xl border border-yellow-500/30">
+            <div class="flex items-center gap-3 cursor-pointer group" onclick="showPage('home')">
+                <div class="p-1 bg-white/10 rounded-xl border border-yellow-500/30 group-hover:scale-105 transition">
                     <img src="iraq-eagle.png" alt="النسر الجمهوري" class="h-11 w-auto object-contain filter drop-shadow" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Coat_of_arms_of_Iraq.svg/200px-Coat_of_arms_of_Iraq.svg.png'">
                 </div>
                 <div class="h-8 w-0.5 bg-yellow-500 shadow-sm mx-0.5"></div>
-                <div class="relative bg-white rounded-full p-1 border-2 border-yellow-500 shadow-sm flex items-center justify-center">
+                <div class="relative bg-white rounded-full p-1 border-2 border-yellow-500 shadow-sm flex items-center justify-center group-hover:rotate-6 transition">
                     <img src="env-logo.png" alt="شعار وزارة البيئة" class="h-9 w-9 object-contain rounded-full" onerror="this.src='https://i.ibb.co/Xz99ZfC/logo-env.png'">
                 </div>
                 <div class="flex flex-col text-right mr-1">
@@ -36,9 +54,9 @@
             </div>
 
             <div id="navLinks" class="hidden lg:flex items-center gap-2 bg-black/25 p-1 rounded-full text-sm">
-                <button id="nav-home" onclick="showPage('home')" class="px-6 py-1.5 rounded-full font-bold active-tab transition">الرئيسية</button>
-                <button id="nav-registered" onclick="showPage('registeredProjects')" class="px-6 py-1.5 rounded-full font-bold text-white hover:text-yellow-300 transition">المشاريع المسجلة</button>
-                <button id="nav-users" onclick="showPage('usersManagement')" class="hidden px-6 py-1.5 rounded-full font-bold text-white hover:text-yellow-300 transition">إدارة الكادر والمشرفين</button>
+                <button id="nav-home" onclick="showPage('home')" class="px-6 py-1.5 rounded-full font-bold active-tab transition btn-interactive">الرئيسية</button>
+                <button id="nav-registered" onclick="showPage('registeredProjects')" class="px-6 py-1.5 rounded-full font-bold text-white hover:text-yellow-300 transition btn-interactive">المشاريع المسجلة</button>
+                <button id="nav-users" onclick="showPage('usersManagement')" class="hidden px-6 py-1.5 rounded-full font-bold text-white hover:text-yellow-300 transition btn-interactive">إدارة الكادر والمشرفين</button>
             </div>
 
             <div class="flex gap-3 items-center">
@@ -46,10 +64,10 @@
                     <span id="userNameDisplay" class="block font-black text-yellow-400"></span>
                     <span id="userRoleBadge" class="inline-block bg-yellow-500 text-green-950 font-black px-2 py-0.5 rounded text-[10px]"></span>
                 </div>
-                <button id="createSupervisorBtn" onclick="openModal('createSupervisorModal')" class="hidden bg-blue-600 hover:bg-blue-500 text-white font-black px-4 py-2 rounded-xl text-xs shadow transition">+ إنشاء مشرف</button>
-                <button id="createProjectHeaderBtn" onclick="openModal('createProjectModal')" class="hidden bg-yellow-500 hover:bg-yellow-400 text-green-950 font-black px-4 py-2 rounded-xl text-xs shadow transition">+ مشروع جديد</button>
-                <button id="authBtn" onclick="openModal('loginModal')" class="bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2 rounded-xl text-xs border border-white/20 transition">تسجيل الدخول</button>
-                <button id="regHeaderBtn" onclick="openModal('registerModal')" class="bg-yellow-500 hover:bg-yellow-400 text-green-950 font-black px-4 py-2 rounded-xl text-xs shadow transition">+ إنشاء حساب</button>
+                <button id="createSupervisorBtn" onclick="openModal('createSupervisorModal')" class="hidden bg-blue-600 hover:bg-blue-500 text-white font-black px-4 py-2 rounded-xl text-xs shadow btn-interactive">+ إنشاء مشرف</button>
+                <button id="createProjectHeaderBtn" onclick="openModal('createProjectModal')" class="hidden bg-yellow-500 hover:bg-yellow-400 text-green-950 font-black px-4 py-2 rounded-xl text-xs shadow btn-interactive">+ مشروع جديد</button>
+                <button id="authBtn" onclick="openModal('loginModal')" class="bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2 rounded-xl text-xs border border-white/20 btn-interactive">تسجيل الدخول</button>
+                <button id="regHeaderBtn" onclick="openModal('registerModal')" class="bg-yellow-500 hover:bg-yellow-400 text-green-950 font-black px-4 py-2 rounded-xl text-xs shadow btn-interactive">+ إنشاء حساب</button>
             </div>
         </div>
     </nav>
@@ -59,43 +77,43 @@
 
         <!-- HOME -->
         <section id="home" class="page-section active">
-            <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm mb-8 flex justify-between items-center">
+            <div class="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm mb-8 flex justify-between items-center micro-card border-r-8 border-emerald-700">
                 <div class="space-y-3">
                     <div class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">
-                        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
                         <span id="welcomeHeader">المنصة الوطنية المعتمدة لاستقبال المشاريع</span>
                     </div>
-                    <h1 class="text-3xl font-black text-gray-900">بوابة المشاريع البيئية المستدامة</h1>
-                    <p class="text-gray-600 text-sm max-w-2xl leading-relaxed" id="welcomeSub">
+                    <h1 class="text-3xl font-black text-slate-900">بوابة المشاريع البيئية المستدامة</h1>
+                    <p class="text-slate-600 text-sm max-w-2xl leading-relaxed" id="welcomeSub">
                         نظام موحد ترعاه <b>وزارة البيئة</b> لاستقبال المقترحات، رفع التقارير المصورة، ومتابعة تنفيذ المبادرات الميدانية تحت إشراف ممثل رسمي معتمد.
                     </p>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-right">
-                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex justify-between items-end">
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm flex justify-between items-end micro-card border-b-4 border-blue-600">
                     <div class="text-3xl font-black text-blue-600" id="stat-total">12</div>
-                    <div class="text-xs font-bold text-gray-400">إجمالي المشاريع المسجلة</div>
+                    <div class="text-xs font-bold text-slate-400">إجمالي المشاريع المسجلة</div>
                 </div>
-                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex justify-between items-end">
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm flex justify-between items-end micro-card border-b-4 border-emerald-600">
                     <div class="text-3xl font-black text-green-600" id="stat-approved">8</div>
-                    <div class="text-xs font-bold text-gray-400">مشاريع معتمدة رسمياً</div>
+                    <div class="text-xs font-bold text-slate-400">مشاريع معتمدة رسمياً</div>
                 </div>
-                <div class="bg-white rounded-2xl p-6 gold-border-card shadow-sm flex justify-between items-end">
+                <div class="bg-white rounded-2xl p-6 gold-border-card shadow-sm flex justify-between items-end micro-card border-b-4 border-yellow-500">
                     <div class="text-3xl font-black text-yellow-600" id="stat-pending">4</div>
-                    <div class="text-xs font-bold text-gray-400">مشاريع قيد التقييم والإشراف</div>
+                    <div class="text-xs font-bold text-slate-400">مشاريع قيد التقييم والإشراف</div>
                 </div>
             </div>
         </section>
 
         <!-- REGISTERED PROJECTS -->
         <section id="registeredProjects" class="page-section">
-            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
-                <h2 class="text-2xl font-black text-gray-900 mb-6 pb-3 border-b">سجل المشاريع البيئية المعتمدة والتقارير</h2>
+            <div class="bg-white rounded-3xl shadow-xl p-8 border-t-8 border-emerald-900 micro-card">
+                <h2 class="text-2xl font-black text-slate-900 mb-6 pb-3 border-b">سجل المشاريع البيئية المعتمدة والتقارير</h2>
                 <div class="overflow-x-auto">
                     <table class="w-full text-right border-collapse">
                         <thead>
-                            <tr class="bg-gray-50 text-gray-500 text-xs font-black uppercase border-b">
+                            <tr class="bg-slate-50 text-slate-500 text-xs font-black uppercase border-b">
                                 <th class="p-4">رقم القيد</th>
                                 <th class="p-4">اسم المشروع</th>
                                 <th class="p-4">مدير المشروع</th>
@@ -105,7 +123,7 @@
                                 <th class="p-4 text-center">التفاصيل والتقارير</th>
                             </tr>
                         </thead>
-                        <tbody id="registeredProjectsTable" class="divide-y text-sm font-bold text-gray-700"></tbody>
+                        <tbody id="registeredProjectsTable" class="divide-y divide-slate-100 text-sm font-bold text-slate-700"></tbody>
                     </table>
                 </div>
             </div>
@@ -113,17 +131,17 @@
 
         <!-- USERS MANAGEMENT -->
         <section id="usersManagement" class="page-section">
-            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
-                <h2 class="text-2xl font-black text-gray-900 mb-6 pb-3 border-b">إدارة الكادر والمشرفين المسجلين</h2>
+            <div class="bg-white rounded-3xl shadow-xl p-8 border-t-8 border-blue-900 micro-card">
+                <h2 class="text-2xl font-black text-slate-900 mb-6 pb-3 border-b">إدارة الكادر والمشرفين المسجلين</h2>
                 <div class="overflow-x-auto">
                     <table class="w-full text-right border-collapse">
                         <thead>
-                            <tr class="bg-gray-50 text-gray-500 text-xs font-black uppercase border-b">
+                            <tr class="bg-slate-50 text-slate-500 text-xs font-black uppercase border-b">
                                 <th class="p-4">الاسم الكامل</th>
-                                <th class="p-4">المستخدم</th>
+                                <th class="p-4">المستخدم والبريد</th>
                                 <th class="p-4">الدور</th>
                                 <th class="p-4">الحالة</th>
-                                <th class="p-4 text-center">الإجراء والصلاحيات</th>
+                                <th class="p-4 text-center">الإجراء</th>
                             </tr>
                         </thead>
                         <tbody id="usersListTable" class="divide-y text-xs font-bold"></tbody>
@@ -134,23 +152,22 @@
 
     </main>
 
-    <!-- Modal: Project Detailed View & Edit (مع إمكانية التعديل للمسؤول) -->
-    <div id="projectDetailsModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
-        <div class="bg-white w-full max-w-3xl rounded-3xl p-8 shadow-2xl max-h-[90vh] overflow-y-auto border-t-8 border-emerald-800">
+    <!-- Modals with Backdrop Blur & Motion -->
+    <div id="projectDetailsModal" class="fixed inset-0 bg-slate-900/75 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
+        <div class="bg-white w-full max-w-3xl rounded-3xl p-8 shadow-2xl max-h-[90vh] overflow-y-auto border-t-8 border-emerald-800 modal-container">
             <div class="flex justify-between items-start mb-6 border-b pb-4">
                 <div>
                     <span id="pdId" class="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full"></span>
                     <h2 id="pdName" class="text-2xl font-black text-slate-900 mt-2"></h2>
                 </div>
-                <button onclick="closeModal('projectDetailsModal')" class="text-gray-400 font-bold text-2xl">&times;</button>
+                <button onclick="closeModal('projectDetailsModal')" class="text-gray-400 font-bold text-2xl hover:text-gray-600">&times;</button>
             </div>
 
-            <!-- وضع العرض -->
             <div id="viewModeContainer" class="space-y-6 text-xs font-bold">
                 <div class="bg-slate-50 p-4 rounded-2xl border"><h3 class="text-sm font-black text-emerald-900 mb-2">📌 التعريف بالمشروع</h3><p id="pdDesc" class="text-slate-600"></p></div>
                 <div class="grid grid-cols-2 md:grid-cols-3 gap-4 bg-gray-50 p-4 rounded-2xl border">
-                    <div><span class="text-slate-400 block text-[10px]">مدير المشروع / رئيس الفريق:</span><span id="pdLeader" class="text-slate-800 text-sm"></span></div>
-                    <div><span class="text-slate-400 block text-[10px]">المشرف الممثل عن الوزارة:</span><span id="pdSupervisor" class="text-emerald-800 text-sm"></span></div>
+                    <div><span class="text-slate-400 block text-[10px]">مدير المشروع:</span><span id="pdLeader" class="text-slate-800 text-sm"></span></div>
+                    <div><span class="text-slate-400 block text-[10px]">المشرف الوزاري:</span><span id="pdSupervisor" class="text-emerald-800 text-sm"></span></div>
                     <div><span class="text-slate-400 block text-[10px]">مصدر التمويل:</span><span id="pdFunding"></span></div>
                     <div><span class="text-slate-400 block text-[10px]">البداية:</span><span id="pdStartDate" class="font-mono"></span></div>
                     <div><span class="text-slate-400 block text-[10px]">الإنجاز:</span><span id="pdEndDate" class="font-mono"></span></div>
@@ -166,76 +183,89 @@
                     <div class="bg-blue-50/50 p-4 rounded-2xl border"><h4 class="text-xs font-black text-blue-900 mb-1">ملاحظات الفريق</h4><p id="pdTeamNotes" class="text-slate-600"></p></div>
                     <div class="bg-amber-50/50 p-4 rounded-2xl border"><h4 class="text-xs font-black text-amber-900 mb-1">ملاحظات المشرف</h4><p id="pdSupervisorNotes" class="text-slate-600"></p></div>
                 </div>
-
                 <div id="editActionContainer" class="hidden pt-4 border-t text-left">
-                    <button onclick="enableEditMode()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-xl">تعديل تفاصيل المشروع والمشرفين</button>
+                    <button onclick="enableEditMode()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-xl btn-interactive">تعديل تفاصيل المشروع والمشرفين</button>
                 </div>
             </div>
 
-            <!-- وضع التعديل (يظهر للمسؤول فقط عند النقر على تعديل) -->
             <form id="editModeForm" onsubmit="saveProjectEdits(event)" class="hidden space-y-4 text-xs font-bold">
                 <input type="hidden" id="editProjId">
-                <div><label class="block text-slate-400 mb-1">اسم المشروع:</label><input type="text" id="editName" class="w-full border p-3 rounded-xl bg-gray-50" required></div>
-                <div><label class="block text-slate-400 mb-1">مدير المشروع / رئيس الفريق:</label><input type="text" id="editLeader" class="w-full border p-3 rounded-xl bg-gray-50" required></div>
-                <div><label class="block text-slate-400 mb-1">المشرف الوزاري المرتبط:</label><select id="editSupervisor" class="w-full border p-3 rounded-xl bg-gray-50 text-emerald-800 font-bold" required></select></div>
-                <div><label class="block text-slate-400 mb-1">أسماء أعضاء الفريق:</label><input type="text" id="editMembers" class="w-full border p-3 rounded-xl bg-gray-50"></div>
-                <div><label class="block text-slate-400 mb-1">التعريف بالمشروع:</label><textarea id="editDesc" class="w-full border p-3 rounded-xl bg-gray-50 h-20" required></textarea></div>
+                <div><label class="block text-slate-400 mb-1">اسم المشروع:</label><input type="text" id="editName" class="w-full border p-3 rounded-xl bg-gray-50 outline-none" required></div>
+                <div><label class="block text-slate-400 mb-1">مدير المشروع / رئيس الفريق:</label><input type="text" id="editLeader" class="w-full border p-3 rounded-xl bg-gray-50 outline-none" required></div>
+                <div><label class="block text-slate-400 mb-1">المشرف الوزاري المرتبط:</label><select id="editSupervisor" class="w-full border p-3 rounded-xl bg-gray-50 outline-none text-emerald-800 font-bold" required></select></div>
+                <div><label class="block text-slate-400 mb-1">أسماء أعضاء الفريق:</label><input type="text" id="editMembers" class="w-full border p-3 rounded-xl bg-gray-50 outline-none"></div>
+                <div><label class="block text-slate-400 mb-1">التعريف بالمشروع:</label><textarea id="editDesc" class="w-full border p-3 rounded-xl bg-gray-50 outline-none h-20" required></textarea></div>
                 <div class="flex gap-3 pt-2">
-                    <button type="submit" class="bg-emerald-800 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-black">حفظ التعديلات</button>
-                    <button type="button" onclick="cancelEditMode()" class="bg-gray-200 text-gray-700 px-6 py-2.5 rounded-xl font-bold">إلغاء</button>
+                    <button type="submit" class="bg-emerald-800 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-black btn-interactive">حفظ التعديلات</button>
+                    <button type="button" onclick="cancelEditMode()" class="bg-gray-200 text-gray-700 px-6 py-2.5 rounded-xl font-bold btn-interactive">إلغاء</button>
                 </div>
             </form>
 
-            <div class="mt-6 border-t pt-4 text-left">
-                <button onclick="closeModal('projectDetailsModal')" class="bg-slate-100 px-6 py-2.5 rounded-xl font-bold">إغلاق</button>
-            </div>
+            <div class="mt-6 border-t pt-4 text-left"><button onclick="closeModal('projectDetailsModal')" class="bg-slate-100 px-6 py-2.5 rounded-xl font-bold btn-interactive">إغلاق</button></div>
         </div>
     </div>
 
-    <!-- Modals for Login, Register, Create Project & Supervisor -->
-    <div id="loginModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200]">
-        <div class="bg-white w-full max-w-sm rounded-2xl p-6 shadow-2xl text-center">
-            <h2 class="text-lg font-black text-gray-900 mb-1">تسجيل الدخول الموحد</h2>
-            <input type="text" id="loginUser" placeholder="اسم المستخدم" class="w-full border p-3 rounded-xl bg-gray-50 mb-2 text-xs font-bold outline-none">
-            <input type="password" id="loginPass" placeholder="كلمة المرور" class="w-full border p-3 rounded-xl bg-gray-50 mb-4 text-xs font-bold outline-none">
-            <button onclick="attemptLogin()" class="w-full bg-emerald-800 text-white py-3 rounded-xl font-black text-xs">دخول</button>
-            <button onclick="closeModal('loginModal')" class="mt-3 text-gray-400 text-xs font-bold block mx-auto">إلغاء</button>
+    <!-- Other Modals: Login, Register, Create Project & Supervisor -->
+    <div id="loginModal" class="fixed inset-0 bg-slate-900/75 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-8 shadow-2xl text-center relative border-t-8 border-emerald-800 modal-container">
+            <h2 class="text-xl font-black text-slate-900 mb-1">تسجيل الدخول الموحد</h2>
+            <input type="text" id="loginUser" placeholder="اسم المستخدم" class="w-full border p-3.5 rounded-xl bg-slate-50 mb-3 text-xs font-bold outline-none">
+            <input type="password" id="loginPass" placeholder="كلمة المرور" class="w-full border p-3.5 rounded-xl bg-slate-50 mb-5 text-xs font-bold outline-none">
+            <button onclick="attemptLogin()" class="w-full bg-emerald-800 text-white py-3.5 rounded-xl font-black text-xs btn-interactive shadow-md">دخول</button>
+            <button onclick="closeModal('loginModal')" class="mt-4 text-slate-400 text-xs font-bold block mx-auto">إلغاء</button>
         </div>
     </div>
 
-    <div id="createProjectModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200]">
-        <div class="bg-white w-full max-w-2xl rounded-2xl p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div id="createProjectModal" class="fixed inset-0 bg-slate-900/75 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
+        <div class="bg-white w-full max-w-2xl rounded-3xl p-8 shadow-2xl max-h-[90vh] overflow-y-auto modal-container border-t-8 border-emerald-800">
             <div class="flex justify-between items-center mb-4 border-b pb-3">
                 <h2 class="text-lg font-black text-gray-900">إنشاء مشروع بيئي جديد وربط مشرف</h2>
                 <button onclick="closeModal('createProjectModal')" class="text-gray-400 font-bold text-xl">&times;</button>
             </div>
             <form id="projectCreateForm" class="grid grid-cols-1 md:grid-cols-2 gap-3 font-bold text-xs">
-                <input type="text" id="cpName" placeholder="اسم المشروع البيئي" class="md:col-span-2 border p-3 rounded-xl bg-gray-50 outline-none" required>
-                <textarea id="cpDesc" placeholder="التعريف بالمشروع..." class="md:col-span-2 border p-3 rounded-xl bg-gray-50 outline-none h-16" required></textarea>
-                <input type="text" id="cpLeader" placeholder="مدير المشروع / رئيس الفريق" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
-                <input type="text" id="cpFunding" placeholder="مصدر التمويل" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
-                <input type="text" id="cpLocation" placeholder="الموقع (المحافظة)" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
-                <select id="cpSupervisor" class="border p-3 rounded-xl bg-gray-50 outline-none text-emerald-800 font-bold" required></select>
-                <input type="date" id="cpStartDate" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
-                <input type="date" id="cpEndDate" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
-                <input type="text" id="cpMembers" placeholder="أسماء أعضاء الفريق" class="md:col-span-2 border p-3 rounded-xl bg-gray-50 outline-none">
-                <button type="submit" class="md:col-span-2 bg-emerald-800 text-white py-3.5 rounded-xl font-black mt-2">حفظ المشروع ونشره</button>
+                <input type="text" id="cpName" placeholder="اسم المشروع البيئي" class="md:col-span-2 border p-3.5 rounded-xl bg-slate-50 outline-none" required>
+                <textarea id="cpDesc" placeholder="التعريف بالمشروع..." class="md:col-span-2 border p-3.5 rounded-xl bg-slate-50 outline-none h-16" required></textarea>
+                <input type="text" id="cpLeader" placeholder="مدير المشروع / رئيس الفريق" class="border p-3.5 rounded-xl bg-slate-50 outline-none" required>
+                <input type="text" id="cpFunding" placeholder="مصدر التمويل" class="border p-3.5 rounded-xl bg-slate-50 outline-none" required>
+                <input type="text" id="cpLocation" placeholder="الموقع (المحافظة)" class="border p-3.5 rounded-xl bg-slate-50 outline-none" required>
+                <select id="cpSupervisor" class="border p-3.5 rounded-xl bg-slate-50 outline-none text-emerald-800 font-bold" required></select>
+                <input type="date" id="cpStartDate" class="border p-3.5 rounded-xl bg-slate-50 outline-none" required>
+                <input type="date" id="cpEndDate" class="border p-3.5 rounded-xl bg-slate-50 outline-none" required>
+                <input type="text" id="cpMembers" placeholder="أسماء أعضاء الفريق" class="md:col-span-2 border p-3.5 rounded-xl bg-slate-50 outline-none">
+                <button type="submit" class="md:col-span-2 bg-emerald-800 text-white py-4 rounded-xl font-black shadow-md btn-interactive mt-2">حفظ المشروع ونشره</button>
             </form>
         </div>
     </div>
 
-    <div id="createSupervisorModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200]">
-        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl">
+    <div id="createSupervisorModal" class="fixed inset-0 bg-slate-900/75 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl modal-container">
             <div class="flex justify-between items-center mb-4 border-b pb-3">
                 <h2 class="text-lg font-black text-gray-900">إنشاء حساب مشرف جديد</h2>
                 <button onclick="closeModal('createSupervisorModal')" class="text-gray-400 font-bold text-xl">&times;</button>
             </div>
             <form id="supervisorCreateForm" class="space-y-3 font-bold text-xs">
-                <input type="text" id="supName" placeholder="الاسم الكامل للمشرف" class="w-full border p-3 rounded-xl bg-gray-50 outline-none" required>
-                <input type="text" id="supUsername" placeholder="اسم المستخدم (Username)" class="w-full border p-3 rounded-xl bg-gray-50 outline-none font-mono text-left" required>
-                <input type="password" id="supPass" placeholder="كلمة المرور" class="w-full border p-3 rounded-xl bg-gray-50 outline-none" required>
-                <button type="submit" class="w-full bg-blue-700 text-white py-3.5 rounded-xl font-black mt-2">إنشاء وتفعيل حساب المشرف</button>
+                <input type="text" id="supName" placeholder="الاسم الكامل" class="w-full border p-3.5 rounded-xl bg-slate-50 outline-none" required>
+                <input type="text" id="supUsername" placeholder="اسم المستخدم بالإنكليزية" class="w-full border p-3.5 rounded-xl bg-slate-50 outline-none font-mono text-left" required>
+                <input type="password" id="supPass" placeholder="كلمة المرور" class="w-full border p-3.5 rounded-xl bg-slate-50 outline-none" required>
+                <button type="submit" class="w-full bg-blue-700 text-white py-3.5 rounded-xl font-black btn-interactive mt-2">إنشاء وتفعيل الحساب</button>
             </form>
+        </div>
+    </div>
+
+    <div id="registerModal" class="fixed inset-0 bg-slate-900/75 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto modal-container">
+            <h2 class="text-lg font-black text-gray-900 mb-1">تسجيل مدير مشروع</h2>
+            <form id="detailedRegForm" class="space-y-3 font-bold text-xs text-right mt-3">
+                <input type="text" id="regFullName" placeholder="الاسم الكامل" class="w-full border p-3 rounded-xl bg-slate-50" required>
+                <input type="text" id="regUsernameEn" placeholder="اسم المستخدم بالإنكليزية" class="w-full border p-3 rounded-xl bg-slate-50 font-mono text-left" required>
+                <input type="email" id="regEmail" placeholder="البريد الإلكتروني" class="w-full border p-3 rounded-xl bg-slate-50" required>
+                <input type="tel" id="regPhone" placeholder="رقم الهاتف" class="w-full border p-3 rounded-xl bg-slate-50" required>
+                <input type="text" id="regProvince" placeholder="المحافظة" class="w-full border p-3 rounded-xl bg-slate-50" required>
+                <input type="text" id="regCity" placeholder="المدينة" class="w-full border p-3 rounded-xl bg-slate-50" required>
+                <input type="password" id="regPass" placeholder="كلمة المرور" class="w-full border p-3 rounded-xl bg-slate-50" required>
+                <button type="submit" class="w-full bg-emerald-800 text-white py-3 rounded-xl font-black btn-interactive mt-2">إرسال الطلب</button>
+            </form>
+            <button onclick="closeModal('registerModal')" class="w-full mt-3 text-gray-400 font-bold text-xs">إلغاء</button>
         </div>
     </div>
 
@@ -244,7 +274,7 @@
         <p class="text-gray-400 text-[11px]">المنصة الوطنية لاستقبال وإدارة المشاريع البيئية © 2024</p>
     </footer>
 
-    <!-- Logic Script -->
+    <!-- Script -->
     <script>
         let users = JSON.parse(localStorage.getItem('env_users')) || [
             { id: 1, username: 'drahmedlouay', pass: '12345678', role: 'manager', name: 'د. احمد لؤي احمد', status: 'active' },
@@ -252,11 +282,11 @@
             { id: 3, username: 'supervisor1', pass: '12345678', role: 'supervisor', name: 'المشرف الأول (ممثل الوزارة)', status: 'active' }
         ];
 
-        let projects = JSON.parse(localStorage.getItem('env_projects')) || [
+        let initialProjectsData = [
             { 
                 id: 'IQ-ENV-1001', 
                 name: "مكافحة تصحر أطراف ذي قار", 
-                desc: "مشروع تشجير وإنشاء حزام أخضر.",
+                desc: "مشروع تشجير وإنشاء حزام أخضر ومعالجة زحف الكثبان الرملية.",
                 leader: "م. جاسم الخفاجي",
                 members: "م. خالد العامري، د. سارة حسن",
                 funding: "تخصيصات صندوق حماية البيئة",
@@ -274,19 +304,20 @@
             }
         ];
 
+        let projects = JSON.parse(localStorage.getItem('env_projects')) || initialProjectsData;
         let loggedInUser = null;
 
         function attemptLogin() {
             const u = document.getElementById('loginUser').value.trim();
             const p = document.getElementById('loginPass').value;
-            const user = users.find(x => x.username === u && x.pass === p);
+            const user = users.find(x => (x.username === u || x.email === u) && x.pass === p);
             
             if (user) {
                 if (user.status !== 'active') return alert('الحساب بانتظار الاعتماد الإداري.');
                 loggedInUser = user;
                 updateUI();
                 closeModal('loginModal');
-            } else { alert('خطأ في اسم المستخدم أو كلمة المرور!'); }
+            } else { alert('اسم المستخدم أو كلمة المرور غير صحيحة!'); }
         }
 
         function updateUI() {
@@ -296,6 +327,7 @@
             document.getElementById('userRoleBadge').innerText = loggedInUser.role;
             document.getElementById('authBtn').innerText = 'تسجيل الخروج';
             document.getElementById('authBtn').onclick = () => location.reload();
+            document.getElementById('regHeaderBtn').classList.add('hidden');
 
             if (['admin', 'manager'].includes(loggedInUser.role)) {
                 document.getElementById('nav-users').classList.remove('hidden');
@@ -332,7 +364,7 @@
             populateSupervisorDropdowns();
             renderUsersList();
             closeModal('createSupervisorModal');
-            alert('تم إنشاء حساب المشرف بنجاح!');
+            alert('تم إنشاء حساب المشرف بنجاح وأصبح متاحاً للربط بالمشاريع!');
             this.reset();
         };
 
@@ -356,7 +388,7 @@
                     <td class="p-4 text-xs text-gray-500">${p.location}</td>
                     <td class="p-4 text-xs text-emerald-800">${p.supervisorName}</td>
                     <td class="p-4"><span class="px-2.5 py-1 rounded-full text-[10px] ${p.status === 'معتمد' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">${p.status}</span></td>
-                    <td class="p-4 text-center"><button onclick="viewProjectDetails('${p.id}')" class="bg-emerald-50 hover:bg-emerald-800 hover:text-white text-emerald-800 font-bold px-3 py-1.5 rounded-xl text-xs border border-emerald-200">التفاصيل والتقارير</button></td>
+                    <td class="p-4 text-center"><button onclick="viewProjectDetails('${p.id}')" class="bg-emerald-50 hover:bg-emerald-800 hover:text-white text-emerald-800 font-bold px-3 py-1.5 rounded-xl text-xs border border-emerald-200 btn-interactive">التفاصيل والتقارير</button></td>
                 </tr>
             `).join('') || '<tr><td colspan="7" class="p-6 text-center text-gray-400">لا توجد مشاريع مسجلة</td></tr>';
         }
@@ -385,7 +417,6 @@
             document.getElementById('pdTeamNotes').innerText = p.teamNotes || 'لا توجد ملاحظات.';
             document.getElementById('pdSupervisorNotes').innerText = p.supervisorNotes || 'لا توجد ملاحظات.';
 
-            // إظهار زر التعديل فقط للمسؤول أو المدير
             if (loggedInUser && ['manager', 'admin'].includes(loggedInUser.role)) {
                 document.getElementById('editActionContainer').classList.remove('hidden');
             } else {
@@ -406,7 +437,6 @@
             document.getElementById('editMembers').value = p.members || '';
             document.getElementById('editDesc').value = p.desc || '';
             
-            // تحديد المشرف الحالي في القائمة
             populateSupervisorDropdowns();
             if(p.supervisorId) {
                 document.getElementById('editSupervisor').value = `${p.supervisorId}|${p.supervisorName}`;
@@ -453,12 +483,13 @@
             table.innerHTML = users.map(u => `
                 <tr class="border-b hover:bg-gray-50">
                     <td class="p-4 text-gray-800">${u.name}<br><span class="text-xs text-emerald-700 font-mono">@${u.username}</span></td>
-                    <td class="p-4 text-xs text-gray-500">${u.role}</td>
+                    <td class="p-4 text-xs text-gray-500">${u.email || 'n/a'}<br>${u.phone || ''}</td>
+                    <td class="p-4 uppercase text-[10px] font-black text-blue-900">${u.role}</td>
                     <td class="p-4"><span class="px-2 py-0.5 rounded ${u.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'} text-[10px]">${u.status}</span></td>
-                    <td class="p-4 text-center space-x-2">
+                    <td class="p-4 text-center space-x-1">
                         ${loggedInUser && loggedInUser.role === 'manager' && u.username !== 'drahmedlouay' ? `
-                            <button onclick="toggleUserRestriction(${u.id})" class="bg-amber-500 text-white px-2.5 py-1 rounded text-[10px]">${u.status === 'active' ? 'تقييد' : 'تنشيط'}</button>
-                            <button onclick="deleteUser(${u.id})" class="bg-red-600 text-white px-2.5 py-1 rounded text-[10px]">حذف</button>
+                            <button onclick="toggleUserRestriction(${u.id})" class="bg-amber-500 text-white px-2 py-1 rounded text-[10px] btn-interactive">${u.status === 'active' ? 'تقييد' : 'تنشيط'}</button>
+                            <button onclick="deleteUser(${u.id})" class="bg-red-600 text-white px-2 py-1 rounded text-[10px] btn-interactive">حذف</button>
                         ` : '---'}
                     </td>
                 </tr>
@@ -500,7 +531,7 @@
                 docs: ["الوثيقة_الرسمية.pdf"],
                 reports: ["تقرير_البداية.pdf"],
                 teamNotes: "تمت مباشرة العمل الميداني.",
-                supervisorNotes: "تم تعيين المشروع بنجاح."
+                supervisorNotes: "تم تعيين المشروع وتثبيت ملاحظات الاعتماد."
             };
             projects.unshift(newProj);
             localStorage.setItem('env_projects', JSON.stringify(projects));
