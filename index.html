@@ -1390,17 +1390,33 @@
             // معالجة ملفات PDF والتقارير
             const docInput = document.getElementById('LP_docFile');
             if (docInput.files && docInput.files.length > 0) {
-                for (let i = 0; i < docInput.files.length; i++) {
-                    const file = docInput.files[i];
-                    p.reports.push(file.name);
-                    p.timeline.unshift({
-                        date: todayStr,
-                        time: timeStr,
-                        title: repTitle ? `رفع تقرير (${repTitle}): ${file.name}` : `رفع تقرير: ${file.name}`,
-                        type: 'report',
-                        author: author
-                    });
-                }
+                const files = Array.from(docInput.files);
+                let pending = files.length;
+                files.forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = e => {
+                        p.reports.push({ name: file.name, url: e.target.result });
+                        p.timeline.unshift({
+                            date: todayStr,
+                            time: timeStr,
+                            title: repTitle ? `رفع تقرير (${repTitle}): ${file.name}` : `رفع تقرير: ${file.name}`,
+                            type: 'report',
+                            author: author
+                        });
+                        pending--;
+                        if (pending === 0) {
+                            localStorage.setItem('env_projects', JSON.stringify(projects));
+                            renderRegisteredProjects();
+                            loadProjectIntoLeaderPanel();
+                            document.getElementById('LP_reportTitle').value = '';
+                            document.getElementById('LP_imageFile').value = '';
+                            document.getElementById('LP_docFile').value = '';
+                            alert('تم رفع الملفات وتحديث التسلسل الزمني للمشروع بنجاح! 🚀');
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                });
+                return;
             } else if (repTitle) {
                 p.timeline.unshift({
                     date: todayStr,
@@ -1460,17 +1476,33 @@
             // معالجة ملفات PDF
             const docInput = document.getElementById('mUpDocFile');
             if (docInput.files && docInput.files.length > 0) {
-                for (let i = 0; i < docInput.files.length; i++) {
-                    const file = docInput.files[i];
-                    p.reports.push(file.name);
-                    p.timeline.unshift({
-                        date: todayStr,
-                        time: timeStr,
-                        title: `رفع تقرير (${repTitle}): ${file.name}`,
-                        type: 'report',
-                        author: author
-                    });
-                }
+                const files = Array.from(docInput.files);
+                let pending = files.length;
+                files.forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = e => {
+                        p.reports.push({ name: file.name, url: e.target.result });
+                        p.timeline.unshift({
+                            date: todayStr,
+                            time: timeStr,
+                            title: `رفع تقرير (${repTitle}): ${file.name}`,
+                            type: 'report',
+                            author: author
+                        });
+                        pending--;
+                        if (pending === 0) {
+                            localStorage.setItem('env_projects', JSON.stringify(projects));
+                            renderRegisteredProjects();
+                            viewProjectDetails(currentActiveProjectId);
+                            document.getElementById('mUpReportTitle').value = '';
+                            document.getElementById('mUpImageFile').value = '';
+                            document.getElementById('mUpDocFile').value = '';
+                            alert('تم رفع الملفات وتحديث التسلسل الزمني للمشروع بنجاح! 🚀');
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                });
+                return;
             } else if (repTitle) {
                 p.timeline.unshift({
                     date: todayStr,
@@ -1700,26 +1732,30 @@
 
             // الوثائق والتقارير
             const docsBox = document.getElementById('pdDocs');
-            docsBox.innerHTML = (p.docs && p.docs.length) ? p.docs.map(d => `
+            docsBox.innerHTML = (p.docs && p.docs.length) ? p.docs.map((d, idx) => {
+                const item = (typeof d === 'string') ? { name: d, url: null } : d;
+                return `
                 <div class="bg-gray-100 hover:bg-gray-200 p-2.5 rounded-xl text-xs font-bold text-slate-800 flex items-center justify-between transition">
-                    <span>📄 ${d}</span>
+                    <span>📄 ${item.name}</span>
                     <div class="flex gap-1.5">
-                        <button onclick="previewDocument('${d}')" class="bg-white text-emerald-800 text-[10px] px-2 py-0.5 rounded shadow-sm hover:bg-emerald-50">معاينة</button>
-                        <button onclick="downloadDocument('${d}')" class="bg-emerald-700 text-white text-[10px] px-2 py-0.5 rounded shadow-sm hover:bg-emerald-600">تحميل</button>
+                        <button onclick="previewDocument('docs', ${idx})" class="bg-white text-emerald-800 text-[10px] px-2 py-0.5 rounded shadow-sm hover:bg-emerald-50">معاينة</button>
+                        <button onclick="downloadDocument('docs', ${idx})" class="bg-emerald-700 text-white text-[10px] px-2 py-0.5 rounded shadow-sm hover:bg-emerald-600">تحميل</button>
                     </div>
                 </div>
-            `).join('') : '<span class="text-gray-400 italic text-xs">لا توجد وثائق تأسيسية.</span>';
+            `}).join('') : '<span class="text-gray-400 italic text-xs">لا توجد وثائق تأسيسية.</span>';
 
             const reportsBox = document.getElementById('pdReports');
-            reportsBox.innerHTML = (p.reports && p.reports.length) ? p.reports.map(r => `
+            reportsBox.innerHTML = (p.reports && p.reports.length) ? p.reports.map((r, idx) => {
+                const item = (typeof r === 'string') ? { name: r, url: null } : r;
+                return `
                 <div class="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 p-2.5 rounded-xl text-xs font-bold text-emerald-950 flex items-center justify-between transition">
-                    <span>📊 ${r}</span>
+                    <span>📊 ${item.name}</span>
                     <div class="flex gap-1.5">
-                        <button onclick="previewDocument('${r}')" class="bg-white text-emerald-800 text-[10px] px-2 py-0.5 rounded shadow-sm hover:bg-emerald-50">معاينة</button>
-                        <button onclick="downloadDocument('${r}')" class="bg-emerald-700 text-white text-[10px] px-2 py-0.5 rounded shadow-sm hover:bg-emerald-600">تحميل</button>
+                        <button onclick="previewDocument('reports', ${idx})" class="bg-white text-emerald-800 text-[10px] px-2 py-0.5 rounded shadow-sm hover:bg-emerald-50">معاينة</button>
+                        <button onclick="downloadDocument('reports', ${idx})" class="bg-emerald-700 text-white text-[10px] px-2 py-0.5 rounded shadow-sm hover:bg-emerald-600">تحميل</button>
                     </div>
                 </div>
-            `).join('') : '<span class="text-gray-400 italic text-xs">لا توجد تقارير دورية مرفوعة.</span>';
+            `}).join('') : '<span class="text-gray-400 italic text-xs">لا توجد تقارير دورية مرفوعة.</span>';
 
             // التسلسل الزمني للملفات والتقارير مع Motion Nodes
             const timelineBox = document.getElementById('pdTimeline');
@@ -2230,20 +2266,44 @@
             document.body.removeChild(a);
         }
 
-        function previewDocument(name) {
-            const content = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${name}</title><style>body{font-family:'Cairo',sans-serif;background:#f8fafc;padding:40px;direction:rtl;}h1{color:#064e3b;}p{color:#334155;line-height:1.8;}</style></head><body><h1>📄 ${name}</h1><p>هذا مستند تجريبي (معاينة). في بيئة الإنتاج، سيتم عرض محتوى الملف (PDF/Word) هنا.</p><p>اسم الملف: <b>${name}</b></p></body></html>`;
+        function getProjectDocItem(type, idx) {
+            const p = projects.find(x => x.id === currentActiveProjectId);
+            if (!p || !p[type] || !p[type][idx]) return null;
+            const item = p[type][idx];
+            return (typeof item === 'string') ? { name: item, url: null } : item;
+        }
+
+        function previewDocument(type, idx) {
+            const item = getProjectDocItem(type, idx);
+            if (!item) return;
+            if (item.url) {
+                window.open(item.url, '_blank');
+                return;
+            }
+            const content = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${item.name}</title><style>body{font-family:'Cairo',sans-serif;background:#f8fafc;padding:40px;direction:rtl;}h1{color:#064e3b;}p{color:#334155;line-height:1.8;}</style></head><body><h1>📄 ${item.name}</h1><p>لا يوجد ملف فعلي محفوظ (بيانات تجريبية). في بيئة الإنتاج، سيتم عرض محتوى الملف (PDF/Word) هنا.</p></body></html>`;
             const blob = new Blob([content], { type: 'text/html' });
             const url = URL.createObjectURL(blob);
             window.open(url, '_blank');
         }
 
-        function downloadDocument(name) {
-            const content = `مستند: ${name}\n\nهذا ملف تجريبي (تحميل). في بيئة الإنتاج، سيتم تحميل الملف (PDF/Word) الفعلي.`;
+        function downloadDocument(type, idx) {
+            const item = getProjectDocItem(type, idx);
+            if (!item) return;
+            if (item.url) {
+                const a = document.createElement('a');
+                a.href = item.url;
+                a.download = item.name;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                return;
+            }
+            const content = `مستند: ${item.name}\n\nلا يوجد ملف فعلي محفوظ (بيانات تجريبية).`;
             const blob = new Blob([content], { type: 'application/octet-stream' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = name;
+            a.download = item.name;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
