@@ -1311,7 +1311,12 @@
             const authBtn = document.getElementById('authBtn');
             if (authBtn) {
                 authBtn.innerText = 'تسجيل الخروج';
-                authBtn.onclick = () => location.reload();
+                authBtn.onclick = () => {
+                    loggedInUser = null;
+                    localStorage.removeItem('env_loggedInUser');
+                    updateUI();
+                    location.reload();
+                };
             }
 
             const regBtn = document.getElementById('regHeaderBtn');
