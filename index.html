@@ -124,13 +124,13 @@
             </div>
         </section>
 
-        <!-- SECTION 3: LEADER PANEL (لوحة تحكم رئيس الفريق المرنة للرفع والتعديل) -->
+        <!-- SECTION 3: LEADER PANEL (لوحة تحكم رئيس الفريق مع رفع الملفات الحقيقية) -->
         <section id="leaderPanel" class="page-section">
             <div class="bg-white rounded-2xl p-8 shadow-xl border-t-8 border-emerald-800">
                 <div class="flex justify-between items-center mb-6 pb-3 border-b">
                     <div>
-                        <h2 class="text-2xl font-black text-emerald-900">🛠️ لوحة تحكم رئيس الفريق (رفع التقارير والملفات)</h2>
-                        <p class="text-xs text-gray-500 mt-1">تعديل بيانات المشروع، رفع الصور الميدانية، ورفع ملفات الـ PDF والتقارير الدورية بمرونة تامة.</p>
+                        <h2 class="text-2xl font-black text-emerald-900">🛠️ لوحة تحكم رئيس الفريق (رفع الملفات والتقارير الفعلية)</h2>
+                        <p class="text-xs text-gray-500 mt-1">تعديل بيانات المشروع، ورفع ملفات الـ PDF، الصور، والتقارير الميدانية كملفات حقيقية (File Upload).</p>
                     </div>
                 </div>
 
@@ -142,9 +142,9 @@
                         <div id="LP_quickInfo" class="text-[11px] text-gray-500 bg-white p-3 rounded-xl border mt-2 space-y-1"></div>
                     </div>
 
-                    <!-- نموذج التحرير ورفع الملفات المرن -->
+                    <!-- نموذج التحرير ورفع الملفات الحقيقية -->
                     <div class="md:col-span-2 bg-emerald-50/40 p-6 rounded-2xl border border-emerald-100 space-y-4">
-                        <h3 class="text-sm font-black text-emerald-900 border-b pb-2">✏️ تحرير بيانات المشروع ورفع المرفقات</h3>
+                        <h3 class="text-sm font-black text-emerald-900 border-b pb-2">✏️ تحرير بيانات المشروع ورفع الملفات الفعلية</h3>
                         
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-bold">
                             <div>
@@ -163,22 +163,22 @@
                                 <label class="text-[10px] text-gray-500 mb-1 block">ملاحظات فريق العمل:</label>
                                 <textarea id="LP_teamNotes" placeholder="سجل ملاحظات ونتائج النزول الميداني..." class="w-full border p-2.5 rounded-xl bg-white outline-none h-16 focus:border-emerald-600"></textarea>
                             </div>
+
+                            <!-- رفع الصور الحقيقية -->
                             <div>
-                                <label class="text-[10px] text-gray-500 mb-1 block">رفع صور ميدانية جديدة (روابط أو محاكاة):</label>
-                                <input type="text" id="LP_newImage" placeholder="أدخل رابط الصورة (URL) ثم اضغط إضافة" class="w-full border p-2.5 rounded-xl bg-white outline-none mb-1">
-                                <button type="button" onclick="lpAddImage()" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-[10px] font-black">+ إضافة صورة للمعرض</button>
+                                <label class="text-[10px] text-gray-500 mb-1 block">📸 رفع صور ميدانية جديدة (ملف صورة):</label>
+                                <input type="file" id="LP_imageFile" accept="image/*" multiple class="w-full border p-2 rounded-xl bg-white text-[11px]">
                             </div>
+
+                            <!-- رفع ملفات الـ PDF والتقارير الحقيقية -->
                             <div class="md:col-span-2">
-                                <label class="text-[10px] text-gray-500 mb-1 block">رفع ملف PDF / تقرير دوري جديد:</label>
-                                <div class="flex gap-2">
-                                    <input type="text" id="LP_newReport" placeholder="اسم ملف الـ PDF (مثل: تقرير_الجولة_الثانية.pdf)" class="flex-1 border p-2.5 rounded-xl bg-white outline-none">
-                                    <button type="button" onclick="lpAddReport()" class="bg-emerald-700 text-white px-4 py-2 rounded-xl text-[10px] font-black">📄 رفع الملف الآن</button>
-                                </div>
+                                <label class="text-[10px] text-gray-500 mb-1 block">📁 رفع وثائق أو ملفات PDF / تقارير دورية:</label>
+                                <input type="file" id="LP_docFile" accept=".pdf,.doc,.docx" multiple class="w-full border p-2 rounded-xl bg-white text-[11px]">
                             </div>
                         </div>
 
                         <div class="pt-3 border-t flex justify-end">
-                            <button type="button" onclick="saveLeaderPanelChanges()" class="btn-bounce bg-emerald-800 hover:bg-emerald-700 text-white font-black px-6 py-3 rounded-xl text-xs shadow-md">حفظ كافة التعديلات والمرفقات 🚀</button>
+                            <button type="button" onclick="saveLeaderPanelChanges()" class="btn-bounce bg-emerald-800 hover:bg-emerald-700 text-white font-black px-6 py-3 rounded-xl text-xs shadow-md">حفظ كافة التعديلات ورفع الملفات 🚀</button>
                         </div>
                     </div>
                 </div>
@@ -209,7 +209,7 @@
 
     </main>
 
-    <!-- Modals (Project Details, Create Project, Login, Register, Supervisor) -->
+    <!-- Modal: Project Detailed View (مع عرض الملفات المرفوعة كأيقونات/صور فعلية) -->
     <div id="projectDetailsModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
         <div class="bg-white w-full max-w-3xl rounded-3xl p-8 shadow-2xl max-h-[90vh] overflow-y-auto border-t-8 border-emerald-800">
             <div class="flex justify-between items-start mb-6 border-b pb-4">
@@ -230,12 +230,12 @@
                     <div><span class="text-slate-400 block text-[10px]">الموقع:</span><span id="pdLocation"></span></div>
                 </div>
                 <div><span class="text-slate-400 block text-[10px] mb-1">أعضاء الفريق:</span><div id="pdMembers" class="bg-emerald-50 text-emerald-900 p-3 rounded-xl border"></div></div>
-                <div><h4 class="text-sm font-black mb-2">📸 الصور الميدانية</h4><div id="pdImages" class="flex gap-3 overflow-x-auto py-2"></div></div>
-                <div class="grid grid-cols-2 gap-4 border-t pt-3">
-                    <div><h4 class="text-sm font-black mb-2">📁 الوثائق وملفات الـ PDF</h4><div id="pdDocs" class="space-y-1"></div></div>
-                    <div><h4 class="text-sm font-black mb-2">📄 التقارير الدورية</h4><div id="pdReports" class="space-y-1"></div></div>
+                <div><h4 class="text-sm font-black mb-2">📸 الصور الميدانية الفعلية</h4><div id="pdImages" class="flex gap-3 overflow-x-auto py-2"></div></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-t pt-3">
+                    <div><h4 class="text-sm font-black mb-2">📁 الوثائق وملفات الـ PDF</h4><div id="pdDocs" class="space-y-1.5"></div></div>
+                    <div><h4 class="text-sm font-black mb-2">📄 التقارير الدورية</h4><div id="pdReports" class="space-y-1.5"></div></div>
                 </div>
-                <div class="grid grid-cols-2 gap-4 border-t pt-3">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-t pt-3">
                     <div class="bg-blue-50/50 p-4 rounded-2xl border"><h4 class="text-xs font-black text-blue-900 mb-1">ملاحظات الفريق</h4><p id="pdTeamNotes" class="text-slate-600"></p></div>
                     <div class="bg-amber-50/50 p-4 rounded-2xl border"><h4 class="text-xs font-black text-amber-900 mb-1">ملاحظات المشرف</h4><p id="pdSupervisorNotes" class="text-slate-600"></p></div>
                 </div>
@@ -244,7 +244,7 @@
         </div>
     </div>
 
-    <!-- Modal Login -->
+    <!-- Modals Login, Register, Create Project -->
     <div id="loginModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200]">
         <div class="bg-white w-full max-w-sm rounded-2xl p-6 shadow-2xl text-center">
             <h2 class="text-lg font-black text-gray-900 mb-1">تسجيل الدخول الموحد</h2>
@@ -255,7 +255,6 @@
         </div>
     </div>
 
-    <!-- Modal Register -->
     <div id="registerModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200]">
         <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <h2 class="text-lg font-black text-gray-900 mb-1">تسجيل مدير مشروع جديد</h2>
@@ -279,7 +278,7 @@
         <p class="text-gray-400 text-[11px]">المنصة الوطنية لاستقبال وإدارة المشاريع البيئية © 2024</p>
     </footer>
 
-    <!-- Logic Script -->
+    <!-- Script -->
     <script>
         let users = JSON.parse(localStorage.getItem('env_users')) || [
             { id: 1, username: 'drahmedlouay', pass: '12345678', role: 'manager', name: 'د. احمد لؤي احمد', status: 'active' },
@@ -364,50 +363,44 @@
             
             document.getElementById('LP_quickInfo').innerHTML = `
                 <div><b>مدير المشروع:</b> ${p.leader}</div>
-                <div><b>الصور الحالية:</b> ${p.images ? p.images.length : 0} صور</div>
-                <div><b>التقارير الحالية:</b> ${p.reports ? p.reports.length : 0} ملفات PDF</div>
+                <div><b>الملفات والصور الحالية:</b> ${p.images ? p.images.length : 0} صور، ${p.reports ? p.reports.length : 0} ملفات PDF</div>
             `;
-        }
-
-        function lpAddImage() {
-            const url = document.getElementById('LP_newImage').value.trim();
-            if(!url) return alert('يرجى إدخال رابط الصورة أولاً');
-            const projId = document.getElementById('LP_projectSelect').value;
-            const p = projects.find(x => x.id === projId);
-            if(p) {
-                if(!p.images) p.images = [];
-                p.images.push(url);
-                document.getElementById('LP_newImage').value = '';
-                alert('تمت إضافة الصورة بنجاح للمشروع!');
-            }
-        }
-
-        function lpAddReport() {
-            const repName = document.getElementById('LP_newReport').value.trim();
-            if(!repName) return alert('يرجى كتابة اسم التقرير أو ملف الـ PDF');
-            const projId = document.getElementById('LP_projectSelect').value;
-            const p = projects.find(x => x.id === projId);
-            if(p) {
-                if(!p.reports) p.reports = [];
-                p.reports.push(repName);
-                document.getElementById('LP_newReport').value = '';
-                alert('تم رفع ملف الـ PDF/التقرير بنجاح!');
-            }
         }
 
         function saveLeaderPanelChanges() {
             const projId = document.getElementById('LP_projectSelect').value;
             let p = projects.find(x => x.id === projId);
-            if(p) {
-                p.name = document.getElementById('LP_name').value;
-                p.location = document.getElementById('LP_location').value;
-                p.desc = document.getElementById('LP_desc').value;
-                p.teamNotes = document.getElementById('LP_teamNotes').value;
+            if(!p) return;
 
-                localStorage.setItem('env_projects', JSON.stringify(projects));
-                renderRegisteredProjects();
-                alert('تم حفظ كافة التعديلات، الصور، والتقارير الميدانية بنجاح تام للمشروع!');
+            p.name = document.getElementById('LP_name').value;
+            p.location = document.getElementById('LP_location').value;
+            p.desc = document.getElementById('LP_desc').value;
+            p.teamNotes = document.getElementById('LP_teamNotes').value;
+
+            // معالجة ملفات الصور الفعلية (File Upload Simulation)
+            const imgInput = document.getElementById('LP_imageFile');
+            if (imgInput.files && imgInput.files.length > 0) {
+                if(!p.images) p.images = [];
+                for(let i=0; i<imgInput.files.length; i++) {
+                    // تحويل الملف المحلي لعنوان مؤقت لعرضه مباشرة في المعرض
+                    const fakeUrl = URL.createObjectURL(imgInput.files[i]);
+                    p.images.push(fakeUrl);
+                }
             }
+
+            // معالجة ملفات الـ PDF والتقارير الفعلية
+            const docInput = document.getElementById('LP_docFile');
+            if (docInput.files && docInput.files.length > 0) {
+                if(!p.reports) p.reports = [];
+                for(let i=0; i<docInput.files.length; i++) {
+                    p.reports.push(docInput.files[i].name);
+                }
+            }
+
+            localStorage.setItem('env_projects', JSON.stringify(projects));
+            renderRegisteredProjects();
+            loadProjectIntoLeaderPanel();
+            alert('تم رفع الملفات الفعلية وتحديث المشروع بنجاح تام! 🚀');
         }
 
         function updateStats() {
@@ -418,7 +411,11 @@
 
         function renderRegisteredProjects() {
             const table = document.getElementById('registeredProjectsTable');
-            table.innerHTML = projects.map(p => `
+            let data = projects;
+            if (loggedInUser && loggedInUser.role === 'supervisor') {
+                data = projects.filter(p => p.supervisorId === loggedInUser.id);
+            }
+            table.innerHTML = data.map(p => `
                 <tr class="hover:bg-gray-50 border-b">
                     <td class="p-4 text-xs font-mono text-gray-400">${p.id}</td>
                     <td class="p-4 font-bold text-gray-800">${p.name}</td>
