@@ -2,74 +2,86 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>وزارة البيئة | جمهورية العراق</title>
+    <title>وزارة البيئة | جمهورية العراق - المنصة الوطنية</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; }
         .minister-gradient { background: linear-gradient(135deg, #032318 0%, #064e3b 60%, #021f15 100%); }
-        .page-section { display: none; opacity: 0; transform: translateY(20px); transition: all 0.4s ease-out; }
-        .page-section.active { display: block !important; opacity: 1; transform: translateY(0); }
-        .hover-lift { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
-        .hover-lift:hover { transform: translateY(-8px); }
-        .btn-pulse { animation: pulse-shadow 2s infinite; }
-        @keyframes pulse-shadow { 0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.4); } 50% { box-shadow: 0 0 0 10px rgba(212, 175, 55, 0); } }
-        .active-tab { background: #d4af37 !important; color: #032b1d !important; font-weight: 900 !important; }
+        .page-section { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .page-section.active { display: block !important; opacity: 1; }
+        .tab-active { background: #d4af37 !important; color: #032b1d !important; font-weight: 900 !important; }
+        .btn-hover:hover { transform: translateY(-2px); }
     </style>
 </head>
-<body class="flex flex-col min-h-screen text-slate-800">
-
-    <!-- Navbar -->
-    <nav class="minister-gradient text-white shadow-2xl sticky top-0 z-50 border-b border-yellow-500/30">
-        <div class="container mx-auto px-6 py-3 flex justify-between items-center">
-            <div class="flex items-center gap-4 cursor-pointer" onclick="showPage('home')">
-                <img src="iraq-eagle.png" class="h-12 w-auto filter drop-shadow hover:scale-110 transition duration-300">
-                <div class="h-8 w-px bg-yellow-500/40"></div>
-                <img src="env-logo.png" class="h-10 w-10 bg-white rounded-full p-0.5 hover:rotate-12 transition">
-                <div class="flex flex-col">
-                    <span class="text-xs text-emerald-200">جمهورية العراق</span>
-                    <span class="text-xl font-black text-yellow-400">وزارة البيئة</span>
-                </div>
+<body class="flex flex-col min-h-screen">
+    <!-- Nav -->
+    <nav class="minister-gradient text-white p-4 sticky top-0 z-50 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex gap-2">
+                <button onclick="showPage('home')" id="nav-home" class="px-4 py-2 rounded-lg font-bold tab-active">الرئيسية</button>
+                <button onclick="showPage('registeredProjects')" id="nav-registered" class="px-4 py-2 rounded-lg font-bold hover:bg-white/10">المشاريع المسجلة</button>
             </div>
-
-            <div id="navLinks" class="hidden lg:flex gap-2 bg-black/25 p-1 rounded-full text-sm">
-                <button id="nav-home" onclick="showPage('home')" class="px-6 py-2 rounded-full font-bold active-tab transition">الرئيسية</button>
-                <button id="nav-registered" onclick="showPage('registeredProjects')" class="px-6 py-2 rounded-full font-bold hover:bg-white/10 transition">المشاريع المسجلة</button>
-                <button id="nav-users" onclick="showPage('usersManagement')" class="hidden px-6 py-2 rounded-full font-bold hover:bg-white/10 transition">إدارة الكادر</button>
-            </div>
-
-            <div class="flex gap-3">
-                <button id="authBtn" onclick="openModal('loginModal')" class="bg-white/10 hover:bg-white/20 px-5 py-2.5 rounded-xl text-xs font-bold transition">تسجيل الدخول</button>
-                <button id="regHeaderBtn" onclick="openModal('registerModal')" class="bg-yellow-500 hover:bg-yellow-400 text-green-950 font-black px-5 py-2.5 rounded-xl text-xs btn-pulse transition">+ إنشاء حساب</button>
+            <div class="flex items-center gap-4">
+                <button onclick="openModal('loginModal')" class="text-sm">تسجيل الدخول</button>
+                <button onclick="openModal('registerModal')" class="bg-yellow-500 text-black px-4 py-2 rounded-lg font-bold text-sm">+ إنشاء حساب</button>
+                <img src="env-logo.png" class="h-10 w-10 bg-white rounded-full p-0.5">
             </div>
         </div>
     </nav>
 
     <!-- Content -->
-    <main class="flex-grow container mx-auto p-6">
+    <main class="flex-grow container mx-auto py-8 px-4">
         <section id="home" class="page-section active motion-fade">
-            <div class="bg-white p-8 rounded-3xl shadow-lg hover-lift mb-8 border-r-8 border-emerald-800">
-                <h1 class="text-4xl font-black mb-4">بوابة المشاريع البيئية المستدامة</h1>
-                <p class="text-gray-600 max-w-2xl">نظام إشراف وطني متكامل لوزارة البيئة العراقية.</p>
+            <div class="bg-white p-8 rounded-2xl shadow-sm border mb-8">
+                <h1 class="text-3xl font-black mb-2">بوابة المشاريع البيئية</h1>
+                <p class="text-gray-600">نظام إشراف وطني متكامل لوزارة البيئة.</p>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="bg-white p-6 rounded-2xl shadow border-b-4 border-blue-600 hover-lift">إجمالي المشاريع <br><b class="text-4xl text-blue-600">12</b></div>
-                <div class="bg-white p-6 rounded-2xl shadow border-b-4 border-green-600 hover-lift">مشاريع معتمدة <br><b class="text-4xl text-green-600">8</b></div>
-                <div class="bg-white p-6 rounded-2xl shadow border-b-4 border-yellow-500 hover-lift">قيد التقييم <br><b class="text-4xl text-yellow-600">4</b></div>
+            <div class="grid grid-cols-3 gap-6 text-center">
+                <div class="bg-white p-6 rounded-2xl shadow border">إجمالي المشاريع <br><b class="text-3xl text-blue-600">12</b></div>
+                <div class="bg-white p-6 rounded-2xl shadow border">مشاريع معتمدة <br><b class="text-3xl text-green-600">8</b></div>
+                <div class="bg-white p-6 rounded-2xl shadow border-2 border-yellow-500">قيد التقييم <br><b class="text-3xl text-yellow-600">4</b></div>
             </div>
         </section>
 
-        <!-- (باقي الصفحات والأقسام تتبع نفس المبدأ) -->
+        <section id="registeredProjects" class="page-section">
+            <div class="bg-white p-8 rounded-2xl shadow">
+                <h2 class="text-2xl font-black mb-6">المشاريع المسجلة</h2>
+                <div id="projectsTable" class="text-sm"></div>
+            </div>
+        </section>
     </main>
 
+    <!-- Modals -->
+    <div id="loginModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200]">
+        <div class="bg-white p-8 rounded-2xl w-80 shadow-2xl text-center">
+            <h2 class="font-black mb-4">تسجيل الدخول</h2>
+            <input type="text" id="loginUser" class="w-full border p-2 rounded mb-2" placeholder="اسم المستخدم">
+            <input type="password" id="loginPass" class="w-full border p-2 rounded mb-4" placeholder="كلمة المرور">
+            <button onclick="attemptLogin()" class="w-full bg-green-800 text-white py-2 rounded">دخول</button>
+        </div>
+    </div>
+
     <script>
+        // Logics: التحويل بين الصفحات
         function showPage(id) {
             document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
-            const active = document.getElementById(id);
-            if(active) active.classList.add('active');
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('tab-active'));
+            event.target.classList.add('tab-active');
         }
+
         function openModal(id) { document.getElementById(id).style.display = 'flex'; }
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        // محاكاة تسجيل الدخول
+        function attemptLogin() {
+            const u = document.getElementById('loginUser').value;
+            if(u === 'drahmedlouay') {
+                alert('مرحباً د. احمد لؤي احمد');
+                closeModal('loginModal');
+            } else { alert('خطأ في البيانات'); }
+        }
     </script>
 </body>
 </html>
