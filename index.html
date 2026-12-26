@@ -2,65 +2,145 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>جمهورية العراق | وزارة البيئة</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <style>
-        body { font-family: sans-serif; background-color: #f4f7f6; }
-        .nav-bg { background-color: #032b1d; }
-        .tab-active { background-color: #d4af37 !important; color: #032b1d !important; font-weight: bold; }
+        body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; }
+        .minister-header { background-color: #032b1d; }
+        .footer-dark { background-color: #0c1322; }
+        .gold-tab { background-color: #d4af37; color: #032b1d; font-weight: bold; }
+        .gold-card-border { border: 2px solid #d4af37; }
         .page-section { display: none; }
         .page-section.active { display: block; }
     </style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body class="flex flex-col min-h-screen justify-between text-slate-800">
 
-    <!-- Header Navigation -->
-    <nav class="nav-bg p-4 flex justify-between items-center text-white">
+    <!-- Top Header Navbar (مطابق للصورة تماماً) -->
+    <nav class="minister-header px-6 py-3.5 flex justify-between items-center text-white shadow-md">
+        <!-- اليمين: الأزرار والشعارات -->
         <div class="flex items-center gap-4">
-            <button onclick="showPage('home')" id="nav-home" class="px-6 py-2 rounded-lg tab-active transition">الرئيسية</button>
-            <button onclick="showPage('registeredProjects')" id="nav-registered" class="px-6 py-2 rounded-lg hover:bg-white/10 transition">المشاريع المسجلة</button>
+            <button onclick="showPage('home')" id="nav-home" class="gold-tab px-6 py-2 rounded-xl text-sm transition">الرئيسية</button>
+            <button onclick="showPage('registeredProjects')" id="nav-registered" class="px-6 py-2 rounded-xl text-sm hover:bg-white/10 transition">المشاريع المسجلة</button>
         </div>
+        
+        <!-- اليسار: أزرار الدخول والشعارات -->
         <div class="flex items-center gap-4">
-            <button onclick="openModal('loginModal')" class="text-sm">تسجيل الدخول</button>
-            <button onclick="openModal('registerModal')" class="bg-yellow-500 text-black px-6 py-2 rounded-lg text-sm font-bold">+ إنشاء حساب</button>
-            <div class="flex gap-2">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Coat_of_arms_of_Iraq.svg/40px-Coat_of_arms_of_Iraq.svg.png">
-                <img src="env-logo.png" class="h-10 w-10 bg-white rounded-full p-1" onerror="this.style.display='none'">
+            <button onclick="openModal('loginModal')" class="bg-[#113f2b] hover:bg-[#164e35] px-5 py-2 rounded-xl text-sm font-semibold transition border border-white/10">تسجيل الدخول</button>
+            <button onclick="openModal('registerModal')" class="bg-yellow-500 hover:bg-yellow-400 text-slate-950 px-5 py-2 rounded-xl text-sm font-extrabold transition shadow-md">+ إنشاء حساب</button>
+            
+            <div class="flex items-center gap-2 mr-2">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Coat_of_arms_of_Iraq.svg/45px-Coat_of_arms_of_Iraq.svg.png" alt="شعار العراق" class="h-10">
+                <div class="text-right">
+                    <div class="text-[10px] text-gray-300 leading-tight">جمهورية العراق</div>
+                    <div class="text-sm font-black text-yellow-400 leading-none">وزارة البيئة</div>
+                </div>
+                <img src="env-logo.png" class="h-10 w-10 bg-white rounded-full p-1 shadow" onerror="this.src='https://i.ibb.co/Xz99ZfC/logo-env.png'">
             </div>
         </div>
     </nav>
 
-    <!-- Main Content -->
-    <main class="flex-grow container mx-auto py-10">
-        <!-- Banner -->
-        <div class="bg-white p-8 rounded-2xl shadow-sm border mb-8">
-            <h1 class="text-3xl font-bold mb-4">بوابة المشاريع البيئية المستدامة</h1>
-            <p class="text-gray-600">نظام موحد ترعاه وزارة البيئة لاستقبال المقترحات ومتابعة تنفيذ المبادرات الميدانية تحت إشراف ممثل رسمي معتمد.</p>
-        </div>
+    <!-- Main Content Area -->
+    <main class="container mx-auto px-6 py-8 flex-grow">
+        
+        <!-- الصفحة الرئيسية -->
+        <section id="home" class="page-section active">
+            <!-- الكارت الرئيسي للترحيب (Banner) -->
+            <div class="bg-white rounded-3xl p-8 shadow-sm border border-slate-100 mb-8 relative overflow-hidden flex justify-between items-center">
+                <div class="space-y-3 z-10">
+                    <div class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full text-xs font-bold border border-emerald-100">
+                        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                        <span>المنصة الوطنية المعتمدة لاستقبال المشاريع</span>
+                    </div>
+                    <h1 class="text-3xl lg:text-4xl font-black text-slate-900">بوابة المشاريع البيئية المستدامة</h1>
+                    <p class="text-slate-600 text-sm lg:text-base max-w-3xl leading-relaxed">
+                        نظام موحد ترعاه <b>وزارة البيئة</b> لاستقبال المقترحات، رفع التقارير المصورة، ومتابعة تنفيذ المبادرات الميدانية تحت إشراف ممثل رسمي معتمد.
+                    </p>
+                </div>
+                <div class="hidden lg:block opacity-10 absolute left-10">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Coat_of_arms_of_Iraq.svg/200px-Coat_of_arms_of_Iraq.svg.png" class="h-36">
+                </div>
+            </div>
 
-        <!-- Stats -->
-        <div class="grid grid-cols-3 gap-6 mb-10 text-center">
-            <div class="bg-white p-8 rounded-2xl shadow border">إجمالي المشاريع المسجلة <br><b class="text-4xl text-blue-600">12</b></div>
-            <div class="bg-white p-8 rounded-2xl shadow border">مشاريع معتمدة رسمياً <br><b class="text-4xl text-green-600">8</b></div>
-            <div class="bg-white p-8 rounded-2xl shadow border border-yellow-500">مشاريع قيد التقييم والإشراف <br><b class="text-4xl text-yellow-600">4</b></div>
-        </div>
+            <!-- بطاقات الإحصائيات الأفقية الثلاثة (مطابقة للصورة تماماً) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-right">
+                
+                <!-- البطاقة 1: قيد التقييم والإشراف (مع الإطار الذهبي) -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm gold-card-border flex justify-between items-center">
+                    <div>
+                        <div class="text-slate-500 text-xs font-bold mb-1">مشاريع قيد التقييم والإشراف</div>
+                    </div>
+                    <div class="text-4xl font-black text-amber-500">4</div>
+                </div>
+
+                <!-- البطاقة 2: معتمدة رسمياً -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex justify-between items-center">
+                    <div>
+                        <div class="text-slate-500 text-xs font-bold mb-1">مشاريع معتمدة رسمياً</div>
+                    </div>
+                    <div class="text-4xl font-black text-emerald-600">8</div>
+                </div>
+
+                <!-- البطاقة 3: إجمالي المشاريع المسجلة -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex justify-between items-center">
+                    <div>
+                        <div class="text-slate-500 text-xs font-bold mb-1">إجمالي المشاريع المسجلة</div>
+                    </div>
+                    <div class="text-4xl font-black text-blue-600">12</div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- صفحة المشاريع المسجلة -->
+        <section id="registeredProjects" class="page-section">
+            <div class="bg-white rounded-3xl shadow-sm p-8 border border-slate-100">
+                <h2 class="text-2xl font-black text-slate-900 mb-6">سجل المشاريع المسجلة في الوزارة</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs font-black uppercase border-b">
+                                <th class="p-4">رقم القيد</th>
+                                <th class="p-4">اسم المشروع البيئي</th>
+                                <th class="p-4">الموقع</th>
+                                <th class="p-4">المشرف الوزاري</th>
+                                <th class="p-4">الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y text-sm font-bold text-slate-700">
+                            <tr>
+                                <td class="p-4 text-xs font-mono text-slate-400">IQ-ENV-1001</td>
+                                <td class="p-4">مكافحة تصحر أطراف ذي قار</td>
+                                <td class="p-4">ذي قار</td>
+                                <td class="p-4 text-xs text-slate-500">المشرف الأول (ممثل الوزارة)</td>
+                                <td class="p-4"><span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs">معتمد</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-[#0f172a] text-white py-6 text-center text-sm">
-        جمهورية العراق - وزارة البيئة <br> المنصة الوطنية لإدارة واستقبال المشاريع البيئية © 2024
+    <!-- Footer السفلي (مطابق للصورة) -->
+    <footer class="footer-dark text-white py-6 text-center text-xs space-y-1 shadow-inner">
+        <p class="font-bold text-yellow-400">جمهورية العراق - وزارة البيئة</p>
+        <p class="text-gray-400 text-[11px]">المنصة الوطنية لاستقبال وإدارة المشاريع البيئية © 2024</p>
     </footer>
 
-    <!-- Scripts -->
+    <!-- Script للتنقل البسيط -->
     <script>
         function showPage(id) {
             document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('nav button').forEach(b => b.classList.remove('tab-active'));
-            const section = document.getElementById(id);
-            if(section) section.classList.add('active');
-            event.target.classList.add('tab-active');
+            document.getElementById(id).classList.add('active');
+            
+            document.getElementById('nav-home').className = "px-6 py-2 rounded-xl text-sm transition " + (id === 'home' ? "gold-tab" : "hover:bg-white/10");
+            document.getElementById('nav-registered').className = "px-6 py-2 rounded-xl text-sm transition " + (id === 'registeredProjects' ? "gold-tab" : "hover:bg-white/10");
         }
-        function openModal(id) { alert('قريباً'); }
+        function openModal(id) { alert('سيتم فتح النافذة قريباً'); }
     </script>
 </body>
 </html>
