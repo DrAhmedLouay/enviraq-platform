@@ -2235,7 +2235,9 @@
             const summary = `استمارة: ${orgName} (تسجيل: ${orgRegNumber}) | ${projectTitle} | ${location} | مدة: ${duration} | اتصال: ${contactPerson} | هدف: ${generalGoal} | نبذة: ${orgBrief} | مشكلة: ${problemStatement} | موافقات: ${approvals} | محاور: ${axes.join(', ')} | أهداف: ${objectives} | نتائج: ${expectedResults} | منافع: ${benefits} | تحديات: ${challenges} | سنة: ${year} | أنشطة: ${proposalActivities.length}`;
             if (!p.reports) p.reports = [];
             if (!p.timeline) p.timeline = [];
-            p.reports.push(`استمارة_تقديم_وتقييم_${projectTitle.replace(/\s+/g, '_')}.pdf`);
+            const filledFormContent = encodeURIComponent(summary);
+            const filledFormUrl = 'data:text/plain;charset=utf-8,' + filledFormContent;
+            p.reports.push({ name: `استمارة_تقديم_وتقييم_${projectTitle.replace(/\s+/g, '_')}.txt`, url: filledFormUrl });
             const now = new Date();
             p.timeline.unshift({
                 date: now.toLocaleDateString('ar-IQ'),
