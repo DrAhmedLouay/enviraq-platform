@@ -152,7 +152,6 @@
                 <input type="text" id="cpFunding" placeholder="مصدر التمويل" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
                 <input type="text" id="cpLocation" placeholder="الموقع (المحافظة)" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
                 
-                <!-- ربط المشرف (Assign Supervisor) -->
                 <select id="cpSupervisor" class="border p-3 rounded-xl bg-gray-50 outline-none text-emerald-800 font-bold" required>
                     <option value="3|المشرف الأول (ممثل الوزارة)">تعيين مشرف: المشرف الأول (ممثل الوزارة)</option>
                     <option value="4|م. سارة جبار (ممثل الوزارة)">تعيين مشرف: م. سارة جبار (ممثل الوزارة)</option>
@@ -167,7 +166,7 @@
         </div>
     </div>
 
-    <!-- Modal 2: Project Detailed View (10 Requirements) -->
+    <!-- Modal 2: Project Detailed View -->
     <div id="projectDetailsModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
         <div class="bg-white w-full max-w-3xl rounded-3xl p-8 shadow-2xl max-h-[90vh] overflow-y-auto border-t-8 border-emerald-800">
             <div class="flex justify-between items-start mb-6 border-b pb-4">
@@ -249,7 +248,7 @@
             <h2 class="text-lg font-black text-gray-900 mb-1">تسجيل مدير مشروع جديد</h2>
             <form id="detailedRegForm" class="space-y-3 font-bold text-xs text-right">
                 <input type="text" id="regFullName" placeholder="الاسم الكامل" class="w-full border p-3 rounded-xl bg-gray-50" required>
-                <input type="text" id="regUsernameEn" placeholder="اسم المستخدم بالإنكليزية" class="w-full border p-3 rounded-xl bg-gray-50 font-mono text-left" required>
+                <input type="text" id="regUsernameEn" placeholder="اسم المستخدم بالإنكليزية" pattern="[a-zA-Z0-9_.-]+" class="w-full border p-3 rounded-xl bg-gray-50 font-mono text-left" required>
                 <input type="email" id="regEmail" placeholder="البريد الإلكتروني" class="w-full border p-3 rounded-xl bg-gray-50" required>
                 <input type="tel" id="regPhone" placeholder="رقم الهاتف" class="w-full border p-3 rounded-xl bg-gray-50" required>
                 <input type="text" id="regProvince" placeholder="المحافظة" class="w-full border p-3 rounded-xl bg-gray-50" required>
