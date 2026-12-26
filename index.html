@@ -343,20 +343,23 @@
                     </div>
                 </div>
 
+                <!-- تنويه الزوار غير المسجلين -->
+                <div id="guestNoticeBanner" class="bg-emerald-50/90 border border-emerald-200/80 p-4 rounded-2xl mb-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">ℹ️</span>
+                        <div>
+                            <div class="text-xs font-black text-emerald-950">تنويه للزوار الكرام:</div>
+                            <div class="text-[11px] text-emerald-800 font-bold">يقتصر عرض السجل للزوار غير المسجلين على (رقم القيد، اسم المشروع البيئي، الموقع). للاطلاع على التفاصيل الكاملة، التقارير الميدانية، والكوادر الإشرافية يرجى تسجيل الدخول.</div>
+                        </div>
+                    </div>
+                    <button onclick="openModal('loginModal')" class="btn-bounce bg-emerald-800 hover:bg-emerald-700 text-white px-4 py-1.5 rounded-xl text-xs font-black shadow-sm flex-shrink-0">
+                        تسجيل الدخول للمنصة
+                    </button>
+                </div>
+
                 <div class="overflow-x-auto">
                     <table class="w-full text-right border-collapse">
-                        <thead>
-                            <tr class="bg-gray-50 text-gray-500 text-xs font-black uppercase border-b">
-                                <th class="p-4">رقم القيد</th>
-                                <th class="p-4">اسم المشروع البيئي</th>
-                                <th class="p-4">مدير المشروع / رئيس الفريق</th>
-                                <th class="p-4">الموقع</th>
-                                <th class="p-4">المشرف الوزاري</th>
-                                <th class="p-4">الحالة</th>
-                                <th class="p-4 text-center">التفاصيل والتقارير</th>
-                                <th id="thManagerActions" class="hidden p-4 text-center text-red-800">إجراء الإدارة (Manager)</th>
-                            </tr>
-                        </thead>
+                        <thead id="registeredProjectsThead"></thead>
                         <tbody id="registeredProjectsTable" class="divide-y text-sm font-bold text-slate-700"></tbody>
                     </table>
                 </div>
@@ -896,6 +899,9 @@
 
         function updateUI() {
             if (!loggedInUser) return;
+            const guestBanner = document.getElementById('guestNoticeBanner');
+            if (guestBanner) guestBanner.classList.add('hidden');
+
             document.getElementById('userInfo').classList.remove('hidden');
             document.getElementById('userNameDisplay').innerText = loggedInUser.name;
             
@@ -1125,7 +1131,39 @@
         }
 
         function renderRegisteredProjects() {
+            const thead = document.getElementById('registeredProjectsThead');
             const table = document.getElementById('registeredProjectsTable');
+            if (!table) return;
+
+            const isGuest = !loggedInUser;
+            const isManager = loggedInUser && loggedInUser.role === 'manager';
+
+            // ترويسة الجدول ديناميكية: للزوار (رقم القيد، اسم المشروع، الموقع) فقط
+            if (thead) {
+                if (isGuest) {
+                    thead.innerHTML = `
+                        <tr class="bg-gray-50 text-gray-500 text-xs font-black uppercase border-b">
+                            <th class="p-4 w-40">رقم القيد</th>
+                            <th class="p-4">اسم المشروع البيئي</th>
+                            <th class="p-4 w-52">الموقع</th>
+                        </tr>
+                    `;
+                } else {
+                    thead.innerHTML = `
+                        <tr class="bg-gray-50 text-gray-500 text-xs font-black uppercase border-b">
+                            <th class="p-4">رقم القيد</th>
+                            <th class="p-4">اسم المشروع البيئي</th>
+                            <th class="p-4">مدير المشروع / رئيس الفريق</th>
+                            <th class="p-4">الموقع</th>
+                            <th class="p-4">المشرف الوزاري</th>
+                            <th class="p-4">الحالة</th>
+                            <th class="p-4 text-center">التفاصيل والتقارير</th>
+                            ${isManager ? '<th id="thManagerActions" class="p-4 text-center text-red-800">إجراء الإدارة (Manager)</th>' : ''}
+                        </tr>
+                    `;
+                }
+            }
+
             let data = projects;
             if (loggedInUser && loggedInUser.role === 'supervisor') {
                 data = projects.filter(p => p.supervisorId === loggedInUser.id);
@@ -1133,43 +1171,59 @@
                 data = projects.filter(p => p.leader === loggedInUser.username || p.leaderName === loggedInUser.name);
             }
 
-            const isManager = loggedInUser && loggedInUser.role === 'manager';
-
-            table.innerHTML = data.map(p => `
-                <tr class="hover:bg-emerald-50/40 border-b transition">
-                    <td class="p-4 text-xs font-mono font-bold text-gray-500">${p.id}</td>
-                    <td class="p-4 font-black text-slate-800">${p.name}</td>
-                    <td class="p-4 text-xs text-blue-900 font-bold">${p.leaderName || p.leader || 'غير محدد'}</td>
-                    <td class="p-4 text-xs text-gray-500 font-bold">${p.location}</td>
-                    <td class="p-4 text-xs text-emerald-800 font-black">${p.supervisorName || 'غير معين'}</td>
-                    <td class="p-4">
-                        <span class="px-3 py-1 rounded-full text-[10px] font-black ${
-                            p.status === 'معتمد' ? 'bg-green-100 text-green-800' :
-                            p.status === 'مقيد' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'
-                        }">${p.status}</span>
-                    </td>
-                    <td class="p-4 text-center">
-                        <button onclick="viewProjectDetails('${p.id}')" class="btn-bounce bg-emerald-50 hover:bg-emerald-800 hover:text-white text-emerald-900 font-bold px-3.5 py-1.5 rounded-xl text-xs border border-emerald-200 shadow-sm">
-                            التفاصيل والتقارير
-                        </button>
-                    </td>
-                    ${isManager ? `
-                    <td class="p-4 text-center">
-                        <div class="flex items-center justify-center gap-1.5">
-                            <button onclick="toggleRestrictProject('${p.id}')" class="btn-bounce px-2.5 py-1 rounded-lg text-[10px] font-black text-white ${p.status === 'مقيد' ? 'bg-green-600 hover:bg-green-500' : 'bg-amber-600 hover:bg-amber-500'}">
-                                ${p.status === 'مقيد' ? 'تفعيل' : 'تقييد'}
+            if (isGuest) {
+                // الزائر غير المسجل: إظهار رقم القيد، اسم المشروع البيئي، الموقع فقط بدون تفاصيل ولا تقارير
+                table.innerHTML = data.map(p => `
+                    <tr class="hover:bg-emerald-50/40 border-b transition">
+                        <td class="p-4 text-xs font-mono font-bold text-gray-500">${p.id}</td>
+                        <td class="p-4 font-black text-slate-800">${p.name}</td>
+                        <td class="p-4 text-xs text-gray-600 font-bold">${p.location}</td>
+                    </tr>
+                `).join('') || '<tr><td colspan="3" class="p-8 text-center text-gray-400 font-bold">لا توجد مشاريع مسجلة حالياً</td></tr>';
+            } else {
+                // المستخدم المسجل: إظهار كافة التفاصيل والتقارير
+                table.innerHTML = data.map(p => `
+                    <tr class="hover:bg-emerald-50/40 border-b transition">
+                        <td class="p-4 text-xs font-mono font-bold text-gray-500">${p.id}</td>
+                        <td class="p-4 font-black text-slate-800">${p.name}</td>
+                        <td class="p-4 text-xs text-blue-900 font-bold">${p.leaderName || p.leader || 'غير محدد'}</td>
+                        <td class="p-4 text-xs text-gray-500 font-bold">${p.location}</td>
+                        <td class="p-4 text-xs text-emerald-800 font-black">${p.supervisorName || 'غير معين'}</td>
+                        <td class="p-4">
+                            <span class="px-3 py-1 rounded-full text-[10px] font-black ${
+                                p.status === 'معتمد' ? 'bg-green-100 text-green-800' :
+                                p.status === 'مقيد' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'
+                            }">${p.status}</span>
+                        </td>
+                        <td class="p-4 text-center">
+                            <button onclick="viewProjectDetails('${p.id}')" class="btn-bounce bg-emerald-50 hover:bg-emerald-800 hover:text-white text-emerald-900 font-bold px-3.5 py-1.5 rounded-xl text-xs border border-emerald-200 shadow-sm">
+                                التفاصيل والتقارير
                             </button>
-                            <button onclick="deleteProject('${p.id}')" class="btn-bounce px-2.5 py-1 rounded-lg text-[10px] font-black bg-red-600 hover:bg-red-500 text-white">
-                                حذف
-                            </button>
-                        </div>
-                    </td>
-                    ` : ''}
-                </tr>
-            `).join('') || '<tr><td colspan="8" class="p-8 text-center text-gray-400 font-bold">لا توجد مشاريع مسجلة حالياً</td></tr>';
+                        </td>
+                        ${isManager ? `
+                        <td class="p-4 text-center">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="toggleRestrictProject('${p.id}')" class="btn-bounce px-2.5 py-1 rounded-lg text-[10px] font-black text-white ${p.status === 'مقيد' ? 'bg-green-600 hover:bg-green-500' : 'bg-amber-600 hover:bg-amber-500'}">
+                                    ${p.status === 'مقيد' ? 'تفعيل' : 'تقييد'}
+                                </button>
+                                <button onclick="deleteProject('${p.id}')" class="btn-bounce px-2.5 py-1 rounded-lg text-[10px] font-black bg-red-600 hover:bg-red-500 text-white">
+                                    حذف
+                                </button>
+                            </div>
+                        </td>
+                        ` : ''}
+                    </tr>
+                `).join('') || '<tr><td colspan="8" class="p-8 text-center text-gray-400 font-bold">لا توجد مشاريع مسجلة حالياً</td></tr>';
+            }
         }
 
         function viewProjectDetails(projId) {
+            if (!loggedInUser) {
+                alert('عذراً، الاطلاع على تفاصيل وتقارير المشاريع البيئية متاح فقط للكوادر والمستخدمين المسجلين في المنصة. يرجى تسجيل الدخول أولاً.');
+                openModal('loginModal');
+                return;
+            }
+
             const p = projects.find(x => x.id === projId);
             if (!p) return;
             currentActiveProjectId = projId;
