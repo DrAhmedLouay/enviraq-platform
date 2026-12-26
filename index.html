@@ -197,7 +197,7 @@
                             <span>المنصة الوطنية المعتمدة لاستقبال وإدارة المشاريع البيئية</span>
                         </div>
                         <h1 class="text-3xl md:text-4xl font-black text-slate-900 leading-tight">
-                            بوابة المشاريع البيئية المستدامة
+                            بوابة مشاريع الشراكة البيئية
                             <span class="block text-xl md:text-2xl text-emerald-800 font-bold mt-1">رؤية وطنية نحو عراق أخضر ومستدام</span>
                         </h1>
                         <p class="text-slate-600 text-sm leading-relaxed">
@@ -789,10 +789,12 @@
             <div class="w-12 h-12 bg-emerald-100 text-emerald-800 rounded-2xl flex items-center justify-center mx-auto mb-3 text-xl font-black">🔐</div>
             <h2 class="text-lg font-black text-gray-900 mb-1">تسجيل الدخول الموحد</h2>
             <p class="text-[11px] text-gray-500 mb-4">الدخول بحساب المشرف، مدير المشروع، أو الإدارة</p>
-            <input type="text" id="loginUser" placeholder="اسم المستخدم أو البريد" class="w-full border p-3 rounded-xl bg-gray-50 mb-2 text-xs font-bold outline-none focus:border-emerald-600">
-            <input type="password" id="loginPass" placeholder="كلمة المرور" class="w-full border p-3 rounded-xl bg-gray-50 mb-4 text-xs font-bold outline-none focus:border-emerald-600">
-            <button onclick="attemptLogin()" class="w-full btn-bounce bg-emerald-800 hover:bg-emerald-700 text-white py-3 rounded-xl font-black text-xs shadow-md">دخول</button>
-            <button onclick="closeModal('loginModal')" class="mt-3 text-gray-400 text-xs font-bold block mx-auto hover:text-gray-600">إلغاء</button>
+            <form id="loginForm" onsubmit="event.preventDefault(); attemptLogin();">
+                <input type="text" id="loginUser" placeholder="اسم المستخدم أو البريد" class="w-full border p-3 rounded-xl bg-gray-50 mb-2 text-xs font-bold outline-none focus:border-emerald-600" required autocomplete="username">
+                <input type="password" id="loginPass" placeholder="كلمة المرور" class="w-full border p-3 rounded-xl bg-gray-50 mb-4 text-xs font-bold outline-none focus:border-emerald-600" required autocomplete="current-password">
+                <button type="submit" class="w-full btn-bounce bg-emerald-800 hover:bg-emerald-700 text-white py-3 rounded-xl font-black text-xs shadow-md">دخول</button>
+            </form>
+            <button type="button" onclick="closeModal('loginModal')" class="mt-3 text-gray-400 text-xs font-bold block mx-auto hover:text-gray-600">إلغاء</button>
         </div>
     </div>
 
@@ -1015,16 +1017,30 @@
         }
 
         function attemptLogin() {
-            const u = document.getElementById('loginUser').value.trim();
-            const p = document.getElementById('loginPass').value;
-            const user = users.find(x => (x.username === u || x.email === u) && x.pass === p);
+            const uInput = document.getElementById('loginUser');
+            const pInput = document.getElementById('loginPass');
+            if (!uInput || !pInput) return;
+
+            const u = uInput.value.trim();
+            const p = pInput.value;
+            const user = users.find(x => (x.username.toLowerCase() === u.toLowerCase() || (x.email && x.email.toLowerCase() === u.toLowerCase())) && x.pass === p);
             
             if (user) {
                 if (user.status === 'restricted') return alert('عذراً، هذا الحساب مقيد حالياً من قبل مسؤول المنصة.');
                 if (user.status === 'pending') return alert('الحساب بانتظار الاعتماد الإداري من إدارة المنصة.');
+                
                 loggedInUser = user;
-                updateUI();
+                
+                // إغلاق النافذة وتفريغ حقول الإدخال فوراً
                 closeModal('loginModal');
+                uInput.value = '';
+                pInput.value = '';
+                
+                try {
+                    updateUI();
+                } catch (err) {
+                    console.error('Error during updateUI:', err);
+                }
             } else { 
                 alert('اسم المستخدم أو كلمة المرور غير صحيحة!'); 
             }
@@ -1035,28 +1051,41 @@
             const guestBanner = document.getElementById('guestNoticeBanner');
             if (guestBanner) guestBanner.classList.add('hidden');
 
-            document.getElementById('userInfo').classList.remove('hidden');
-            document.getElementById('userNameDisplay').innerText = loggedInUser.name;
+            const userInfo = document.getElementById('userInfo');
+            if (userInfo) userInfo.classList.remove('hidden');
+
+            const nameDisplay = document.getElementById('userNameDisplay');
+            if (nameDisplay) nameDisplay.innerText = loggedInUser.name;
             
             const roleLabels = { manager: 'مسؤول المنصة (Manager)', admin: 'مدير (Admin)', supervisor: 'مشرف وزاري', project_leader: 'رئيس الفريق / مدير مشروع' };
-            document.getElementById('userRoleBadge').innerText = roleLabels[loggedInUser.role] || loggedInUser.role;
+            const roleBadge = document.getElementById('userRoleBadge');
+            if (roleBadge) roleBadge.innerText = roleLabels[loggedInUser.role] || loggedInUser.role;
             
-            document.getElementById('authBtn').innerText = 'تسجيل الخروج';
-            document.getElementById('authBtn').onclick = () => location.reload();
-            document.getElementById('regHeaderBtn').classList.add('hidden');
+            const authBtn = document.getElementById('authBtn');
+            if (authBtn) {
+                authBtn.innerText = 'تسجيل الخروج';
+                authBtn.onclick = () => location.reload();
+            }
+
+            const regBtn = document.getElementById('regHeaderBtn');
+            if (regBtn) regBtn.classList.add('hidden');
 
             // إظهار التبويبات حسب الصلاحيات
-            if (['admin', 'manager', 'project_leader'].includes(loggedInUser.role)) {
-                document.getElementById('nav-leaderPanel').classList.remove('hidden');
+            const leaderTab = document.getElementById('nav-leaderPanel');
+            if (leaderTab && ['admin', 'manager', 'project_leader'].includes(loggedInUser.role)) {
+                leaderTab.classList.remove('hidden');
             }
+
+            const usersTab = document.getElementById('nav-users');
+            const supBtn = document.getElementById('createSupervisorBtn');
+            const projBtn = document.getElementById('createProjectHeaderBtn');
+            const adminActions = document.getElementById('projectTableAdminActions');
+
             if (['admin', 'manager'].includes(loggedInUser.role)) {
-                document.getElementById('nav-users').classList.remove('hidden');
-                document.getElementById('createSupervisorBtn').classList.remove('hidden');
-                document.getElementById('createProjectHeaderBtn').classList.remove('hidden');
-                document.getElementById('projectTableAdminActions').classList.remove('hidden');
-            }
-            if (loggedInUser.role === 'manager') {
-                document.getElementById('thManagerActions').classList.remove('hidden');
+                if (usersTab) usersTab.classList.remove('hidden');
+                if (supBtn) supBtn.classList.remove('hidden');
+                if (projBtn) projBtn.classList.remove('hidden');
+                if (adminActions) adminActions.classList.remove('hidden');
             }
 
             renderRegisteredProjects();
@@ -1781,12 +1810,18 @@
 
         function openModal(id) { 
             const m = document.getElementById(id);
-            if (m) m.style.display = 'flex'; 
+            if (m) {
+                m.classList.remove('hidden');
+                m.style.display = 'flex'; 
+            }
         }
         
         function closeModal(id) { 
             const m = document.getElementById(id);
-            if (m) m.style.display = 'none'; 
+            if (m) {
+                m.classList.add('hidden');
+                m.style.display = 'none'; 
+            }
         }
 
         // Initial Calls
