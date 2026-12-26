@@ -2,97 +2,78 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>وزارة البيئة | جمهورية العراق - المنصة الوطنية للمشاريع</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <title>وزارة البيئة | جمهورية العراق</title>
     <style>
-        body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; direction: rtl; }
-        .minister-gradient { background: linear-gradient(135deg, #032318 0%, #064e3b 60%, #021f15 100%); }
-        .page-section { display: none !important; }
-        .page-section.active { display: block !important; }
-        .active-tab { background: #d4af37 !important; color: #032b1d !important; font-weight: 900 !important; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 0; }
+        nav { background-color: #032b1d; padding: 15px; display: flex; justify-content: space-between; align-items: center; color: white; }
+        .nav-btn { padding: 10px 20px; cursor: pointer; border-radius: 8px; font-weight: bold; border: none; }
+        .tab-active { background-color: #d4af37 !important; color: #032b1d !important; }
+        .container { max-width: 1100px; margin: auto; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .page-section { display: none; }
+        .page-section.active { display: block; }
+        .flex-row { display: flex; gap: 15px; }
+        .btn { padding: 10px 20px; border-radius: 8px; cursor: pointer; border: none; background: #064e3b; color: white; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; }
+        .modal-content { background: white; padding: 30px; border-radius: 20px; width: 350px; text-align: center; }
     </style>
 </head>
-<body class="flex flex-col min-h-screen text-slate-800">
+<body>
 
-    <!-- Navbar -->
-    <nav class="minister-gradient text-white shadow-xl sticky top-0 z-50 border-b border-yellow-500/30">
-        <div class="container mx-auto px-6 py-3 flex justify-between items-center">
-            <div class="flex items-center gap-3 cursor-pointer" onclick="showPage('home')">
-                <img src="iraq-eagle.png" class="h-12">
-                <div class="h-8 w-px bg-yellow-500/40"></div>
-                <img src="env-logo.png" class="h-10 w-10 bg-white rounded-full p-0.5">
-                <div class="flex flex-col"><span class="text-xs text-emerald-200">جمهورية العراق</span><span class="text-xl font-black text-yellow-400">وزارة البيئة</span></div>
-            </div>
-            <div id="navLinks" class="flex gap-1.5 bg-black/25 p-1 rounded-full text-sm">
-                <button id="nav-home" onclick="showPage('home')" class="px-6 py-2 rounded-full font-bold active-tab">الرئيسية</button>
-                <button id="nav-registered" onclick="showPage('registeredProjects')" class="px-6 py-2 rounded-full font-bold hover:text-yellow-300">المشاريع المسجلة</button>
-                <button id="nav-users" onclick="showPage('usersManagement')" class="hidden px-6 py-2 rounded-full font-bold hover:text-yellow-300">إدارة الكادر</button>
-            </div>
-            <div class="flex gap-2">
-                <button id="authBtn" onclick="openModal('loginModal')" class="bg-white/10 px-4 py-2 rounded-xl text-xs font-bold">تسجيل الدخول</button>
-                <button id="regHeaderBtn" onclick="openModal('registerModal')" class="bg-yellow-500 text-black px-4 py-2 rounded-xl text-xs font-black">+ إنشاء حساب</button>
-            </div>
+    <nav>
+        <div class="flex-row">
+            <button onclick="showPage('home', this)" class="nav-btn tab-active">الرئيسية</button>
+            <button onclick="showPage('registeredProjects', this)" class="nav-btn">المشاريع المسجلة</button>
+            <button onclick="showPage('usersManagement', this)" class="nav-btn" id="usersTab" style="display:none;">إدارة الكادر</button>
+        </div>
+        <div class="flex-row">
+            <button id="loginBtn" onclick="openModal('loginModal')" class="btn">تسجيل الدخول</button>
         </div>
     </nav>
 
-    <!-- Main Workspace -->
-    <main class="flex-grow container mx-auto px-6 py-8">
-        <section id="home" class="page-section active">
-            <div class="bg-white p-8 rounded-2xl shadow-sm border mb-8">
-                <h2 class="text-2xl font-black mb-2" id="welcomeText">بوابة المشاريع البيئية</h2>
-                <p class="text-gray-600">نظام إشراف وطني لوزارة البيئة.</p>
-            </div>
-            <div class="grid grid-cols-3 gap-6 text-center">
-                <div class="bg-white p-6 rounded-2xl shadow border">إجمالي المشاريع <br><b class="text-3xl text-blue-600" id="stat-total">0</b></div>
-                <div class="bg-white p-6 rounded-2xl shadow border">مشاريع معتمدة <br><b class="text-3xl text-green-600" id="stat-approved">0</b></div>
-                <div class="bg-white p-6 rounded-2xl shadow border-2 border-yellow-500">قيد التقييم <br><b class="text-3xl text-yellow-600" id="stat-pending">0</b></div>
-            </div>
+    <main class="container">
+        <section id="home" class="page-section active card">
+            <h1>بوابة المشاريع البيئية المستدامة</h1>
+            <p>نظام موحد ترعاه وزارة البيئة.</p>
         </section>
 
-        <section id="registeredProjects" class="page-section">
-            <div class="bg-white p-8 rounded-2xl shadow border"><h2 class="text-2xl font-black mb-6">سجل المشاريع</h2><table class="w-full text-right"><tbody id="registeredProjectsTable"></tbody></table></div>
+        <section id="registeredProjects" class="page-section card">
+            <h2>سجل المشاريع</h2>
+            <div id="projectsTable"></div>
         </section>
 
-        <section id="usersManagement" class="page-section">
-            <div class="bg-white p-8 rounded-2xl shadow border"><h2 class="text-2xl font-black mb-6">إدارة الكادر</h2><table class="w-full text-right"><tbody id="usersListTable"></tbody></table></div>
+        <section id="usersManagement" class="page-section card">
+            <h2>إدارة الكادر</h2>
+            <div id="usersTable"></div>
         </section>
     </main>
 
-    <!-- Modals -->
-    <div id="loginModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200]"><div class="bg-white p-8 rounded-2xl w-80 shadow-2xl text-center"><h2 class="font-black mb-4">تسجيل الدخول</h2><input type="text" id="loginUser" class="w-full border p-2 rounded mb-2 text-sm" placeholder="اسم المستخدم"><input type="password" id="loginPass" class="w-full border p-2 rounded mb-4 text-sm" placeholder="كلمة المرور"><button onclick="attemptLogin()" class="w-full bg-emerald-800 text-white py-2 rounded font-bold">دخول</button><button onclick="closeModal('loginModal')" class="mt-2 text-xs">إلغاء</button></div></div>
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <h3>تسجيل الدخول</h3>
+            <input type="text" id="u" placeholder="اسم المستخدم" style="width:100%; margin-bottom:10px; padding:10px; border:1px solid #ccc;">
+            <input type="password" id="p" placeholder="كلمة المرور" style="width:100%; margin-bottom:10px; padding:10px; border:1px solid #ccc;">
+            <button onclick="login()" class="btn" style="width:100%">دخول</button>
+        </div>
+    </div>
 
     <script>
-        let users = JSON.parse(localStorage.getItem('env_users')) || [{id:1, username: 'drahmedlouay', pass: '12345678', role: 'manager', name: 'د. احمد لؤي احمد', status: 'active'}, {id:2, username: 'drammaralatta', pass: '12345678', role: 'admin', name: 'د. عمار العطا', status: 'active'}];
-        let projects = JSON.parse(localStorage.getItem('env_projects')) || [{id: 'IQ-101', name: 'تأهيل الأهوار', supervisorName: 'د. احمد لؤي', status: 'معتمد'}];
-
-        function showPage(id) {
+        function showPage(id, btn) {
             document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('nav button').forEach(b => b.classList.remove('tab-active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('tab-active'));
             document.getElementById(id).classList.add('active');
-            event.target.classList.add('tab-active');
+            btn.classList.add('tab-active');
         }
         function openModal(id) { document.getElementById(id).style.display = 'flex'; }
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-
-        function attemptLogin() {
-            const u = document.getElementById('loginUser').value;
-            const p = document.getElementById('loginPass').value;
-            const user = users.find(x => x.username === u && x.pass === p);
-            if(user) {
-                alert('مرحباً ' + user.name);
-                loggedInUser = user;
-                if(user.role === 'admin' || user.role === 'manager') document.getElementById('nav-users').classList.remove('hidden');
-                closeModal('loginModal');
-            } else alert('خطأ في البيانات');
-        }
         
-        // تفعيل الجداول
-        function updateUI() {
-            document.getElementById('registeredProjectsTable').innerHTML = projects.map(p => `<tr><td class="p-4">${p.name}</td><td class="p-4">${p.supervisorName}</td><td class="p-4">${p.status}</td></tr>`).join('');
-            document.getElementById('usersListTable').innerHTML = users.map(u => `<tr><td class="p-4">${u.name}</td><td class="p-4">${u.role}</td><td class="p-4">${u.status}</td></tr>`).join('');
+        function login() {
+            if(document.getElementById('u').value === 'drahmedlouay') {
+                alert('مرحباً د. احمد لؤي احمد');
+                document.getElementById('usersTab').style.display = 'block';
+                closeModal('loginModal');
+            } else { alert('خطأ'); }
         }
-        updateUI();
     </script>
 </body>
 </html>
