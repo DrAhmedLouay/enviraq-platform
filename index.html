@@ -94,7 +94,7 @@
 
         <!-- SECTION 2: REGISTERED PROJECTS -->
         <section id="registeredProjects" class="page-section">
-            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
+            <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm">
                 <h2 class="text-2xl font-black text-gray-900 mb-6 pb-3 border-b">سجل المشاريع البيئية المعتمدة والتقارير</h2>
                 <div class="overflow-x-auto">
                     <table class="w-full text-right border-collapse">
@@ -102,9 +102,9 @@
                             <tr class="bg-gray-50 text-gray-500 text-xs font-black uppercase border-b">
                                 <th class="p-4">رقم القيد</th>
                                 <th class="p-4">اسم المشروع البيئي</th>
-                                <th class="p-4">مدير المشروع / الفريق</th>
+                                <th class="p-4">مدير المشروع / رئيس الفريق</th>
                                 <th class="p-4">الموقع</th>
-                                <th class="p-4">المشرف الوزاري</th>
+                                <th class="p-4">المشرف الوزاري (المرتبط)</th>
                                 <th class="p-4">الحالة</th>
                                 <th class="p-4 text-center">التفاصيل والتقارير</th>
                             </tr>
@@ -117,7 +117,7 @@
 
         <!-- SECTION 3: USERS MANAGEMENT -->
         <section id="usersManagement" class="page-section">
-            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
+            <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm">
                 <h2 class="text-2xl font-black text-gray-900 mb-6 pb-3 border-b">إدارة الكادر والمشرفين المسجلين والصلاحيات</h2>
                 <div class="overflow-x-auto">
                     <table class="w-full text-right border-collapse">
@@ -155,32 +155,46 @@
         </div>
     </div>
 
-    <!-- Modal: Project Creation -->
+    <!-- Modal: Project Creation (Assign Leader & Supervisor) -->
     <div id="createProjectModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200]">
         <div class="bg-white w-full max-w-2xl rounded-2xl p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center mb-4 border-b pb-3">
-                <h2 class="text-lg font-black text-gray-900">إنشاء مشروع بيئي جديد وتعيين مدير ومشرف</h2>
+                <h2 class="text-lg font-black text-gray-900">إنشاء مشروع بيئي جديد (تحديد المدير والمشرف)</h2>
                 <button onclick="closeModal('createProjectModal')" class="text-gray-400 font-bold text-xl">&times;</button>
             </div>
             <form id="projectCreateForm" class="grid grid-cols-1 md:grid-cols-2 gap-3 font-bold text-xs">
                 <input type="text" id="cpName" placeholder="اسم المشروع البيئي" class="md:col-span-2 border p-3 rounded-xl bg-gray-50 outline-none" required>
                 <textarea id="cpDesc" placeholder="التعريف بالمشروع..." class="md:col-span-2 border p-3 rounded-xl bg-gray-50 outline-none h-16" required></textarea>
-                <input type="text" id="cpLeader" placeholder="مدير المشروع / رئيس الفريق" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
+                
+                <!-- اختيار مدير المشروع / رئيس الفريق من القائمة -->
+                <div class="md:col-span-2">
+                    <label class="text-[11px] text-slate-500 mb-1 block">تحديد مدير المشروع / رئيس الفريق</label>
+                    <select id="cpLeaderSelect" class="w-full border p-3 rounded-xl bg-gray-50 outline-none font-bold text-blue-900" required></select>
+                </div>
+
                 <input type="text" id="cpFunding" placeholder="مصدر التمويل" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
                 <input type="text" id="cpLocation" placeholder="الموقع (المحافظة)" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
                 
-                <select id="cpSupervisor" class="border p-3 rounded-xl bg-gray-50 outline-none text-emerald-800 font-bold" required></select>
+                <!-- اختيار المشرف الوزاري -->
+                <div>
+                    <label class="text-[11px] text-slate-500 mb-1 block">ربط مشرف وزاري</label>
+                    <select id="cpSupervisor" class="w-full border p-3 rounded-xl bg-gray-50 outline-none text-emerald-800 font-bold" required></select>
+                </div>
+
+                <div>
+                    <label class="text-[11px] text-slate-500 mb-1 block">أعضاء الفريق الإضافيين</label>
+                    <input type="text" id="cpMembers" placeholder="أسماء الأعضاء" class="w-full border p-3 rounded-xl bg-gray-50 outline-none">
+                </div>
 
                 <input type="date" id="cpStartDate" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
                 <input type="date" id="cpEndDate" class="border p-3 rounded-xl bg-gray-50 outline-none" required>
-                <input type="text" id="cpMembers" placeholder="أسماء أعضاء الفريق" class="md:col-span-2 border p-3 rounded-xl bg-gray-50 outline-none">
                 
                 <button type="submit" class="md:col-span-2 bg-emerald-800 text-white py-3.5 rounded-xl font-black mt-2">حفظ المشروع ونشره</button>
             </form>
         </div>
     </div>
 
-    <!-- Modal: Project Detailed View & EDITING (عروض وتعديل التفاصيل الكاملة) -->
+    <!-- Modal: Project Detailed View & EDITING (تعديل المدير والمشرف من التفاصيل) -->
     <div id="projectDetailsModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-[200] backdrop-blur-sm">
         <div class="bg-white w-full max-w-3xl rounded-3xl p-8 shadow-2xl max-h-[90vh] overflow-y-auto border-t-8 border-emerald-800">
             <div class="flex justify-between items-start mb-6 border-b pb-4">
@@ -217,15 +231,23 @@
                 </div>
             </div>
 
-            <!-- EDIT MODE (تعديل تفاصيل المشروع والمشرفين ومدير المشروع والأعضاء) -->
+            <!-- EDIT MODE (تعديل المدير والمشرف من التفاصيل) -->
             <form id="projectEditForm" class="hidden space-y-3 text-xs font-bold">
                 <input type="hidden" id="editProjId">
                 <div><label class="text-gray-400">اسم المشروع:</label><input type="text" id="editName" class="w-full border p-3 rounded-xl bg-gray-50 mt-1" required></div>
                 <div><label class="text-gray-400">التعريف بالمشروع:</label><textarea id="editDesc" class="w-full border p-3 rounded-xl bg-gray-50 mt-1 h-16" required></textarea></div>
+                
                 <div class="grid grid-cols-2 gap-3">
-                    <div><label class="text-gray-400">مدير المشروع:</label><input type="text" id="editLeader" class="w-full border p-3 rounded-xl bg-gray-50 mt-1" required></div>
-                    <div><label class="text-gray-400">تعديل المشرف الوزاري:</label><select id="editSupervisor" class="w-full border p-3 rounded-xl bg-gray-50 mt-1 text-emerald-800 font-bold" required></select></div>
+                    <div>
+                        <label class="text-gray-400">تعديل مدير المشروع / رئيس الفريق:</label>
+                        <select id="editLeaderSelect" class="w-full border p-3 rounded-xl bg-gray-50 mt-1 text-blue-900 font-bold" required></select>
+                    </div>
+                    <div>
+                        <label class="text-gray-400">تعديل المشرف الوزاري:</label>
+                        <select id="editSupervisor" class="w-full border p-3 rounded-xl bg-gray-50 mt-1 text-emerald-800 font-bold" required></select>
+                    </div>
                 </div>
+
                 <div class="grid grid-cols-3 gap-3">
                     <div><label class="text-gray-400">التمويل:</label><input type="text" id="editFunding" class="w-full border p-3 rounded-xl bg-gray-50 mt-1" required></div>
                     <div><label class="text-gray-400">تاريخ البداية:</label><input type="date" id="editStart" class="w-full border p-3 rounded-xl bg-gray-50 mt-1" required></div>
@@ -233,6 +255,7 @@
                 </div>
                 <div><label class="text-gray-400">الموقع:</label><input type="text" id="editLocation" class="w-full border p-3 rounded-xl bg-gray-50 mt-1" required></div>
                 <div><label class="text-gray-400">أعضاء الفريق:</label><input type="text" id="editMembers" class="w-full border p-3 rounded-xl bg-gray-50 mt-1"></div>
+                
                 <div class="flex gap-2 pt-3">
                     <button type="submit" class="bg-emerald-800 text-white px-6 py-2.5 rounded-xl font-black">حفظ التعديلات</button>
                     <button type="button" onclick="toggleEditProjectMode()" class="bg-gray-200 px-4 py-2.5 rounded-xl font-bold">إلغاء</button>
@@ -283,7 +306,8 @@
         let users = JSON.parse(localStorage.getItem('env_users')) || [
             { id: 1, username: 'drahmedlouay', pass: '12345678', role: 'manager', name: 'د. احمد لؤي احمد', status: 'active' },
             { id: 2, username: 'drammaralatta', pass: '12345678', role: 'admin', name: 'د. عمار العطا', status: 'active' },
-            { id: 3, username: 'supervisor1', pass: '12345678', role: 'supervisor', name: 'المشرف الأول (ممثل الوزارة)', status: 'active' }
+            { id: 3, username: 'supervisor1', pass: '12345678', role: 'supervisor', name: 'المشرف الأول (ممثل الوزارة)', status: 'active' },
+            { id: 4, username: 'leader1', pass: '12345678', role: 'project_leader', name: 'م. جاسم الخفاجي', status: 'active' }
         ];
 
         let initialProjectsData = [
@@ -341,16 +365,23 @@
             renderRegisteredProjects();
             renderUsersList();
             updateStats();
-            populateSupervisorDropdowns();
+            populateDropdowns();
         }
 
-        function populateSupervisorDropdowns() {
+        function populateDropdowns() {
+            // المشرفين
             const supervisors = users.filter(u => u.role === 'supervisor' && u.status === 'active');
-            const opts = supervisors.map(s => `<option value="${s.id}|${s.name}">${s.name} (@${s.username})</option>`).join('');
-            
-            document.getElementById('cpSupervisor').innerHTML = opts;
+            const supOpts = supervisors.map(s => `<option value="${s.id}|${s.name}">${s.name} (@${s.username})</option>`).join('');
+            document.getElementById('cpSupervisor').innerHTML = supOpts;
             const editSup = document.getElementById('editSupervisor');
-            if(editSup) editSup.innerHTML = opts;
+            if(editSup) editSup.innerHTML = supOpts;
+
+            // مدراء المشاريع / رؤساء الفرق
+            const leaders = users.filter(u => (u.role === 'project_leader' || u.role === 'manager' || u.role === 'admin') && u.status === 'active');
+            const leadOpts = leaders.map(l => `<option value="${l.name}">${l.name} (@${l.username})</option>`).join('');
+            document.getElementById('cpLeaderSelect').innerHTML = leadOpts;
+            const editLead = document.getElementById('editLeaderSelect');
+            if(editLead) editLead.innerHTML = leadOpts;
         }
 
         document.getElementById('supervisorCreateForm').onsubmit = function(e) {
@@ -365,7 +396,7 @@
             };
             users.push(newSup);
             localStorage.setItem('env_users', JSON.stringify(users));
-            populateSupervisorDropdowns();
+            populateDropdowns();
             renderUsersList();
             closeModal('createSupervisorModal');
             alert('تم إنشاء حساب المشرف بنجاح!');
@@ -392,10 +423,7 @@
                     <td class="p-4 text-xs text-gray-500">${p.location}</td>
                     <td class="p-4 text-xs text-emerald-800">${p.supervisorName}</td>
                     <td class="p-4"><span class="px-2.5 py-1 rounded-full text-[10px] ${p.status === 'معتمد' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">${p.status}</span></td>
-                    <td class="p-4 text-center flex gap-1 justify-center">
-                        <button onclick="viewProjectDetails('${p.id}')" class="bg-emerald-50 hover:bg-emerald-800 hover:text-white text-emerald-800 font-bold px-3 py-1.5 rounded-xl text-xs border border-emerald-200">التفاصيل</button>
-                        ${(loggedInUser && loggedInUser.role === 'manager') ? `<button onclick="deleteProject('${p.id}')" class="bg-red-50 text-red-600 font-bold px-2 py-1.5 rounded-xl text-xs border border-red-200">حذف</button>` : ''}
-                    </td>
+                    <td class="p-4 text-center"><button onclick="viewProjectDetails('${p.id}')" class="bg-emerald-50 hover:bg-emerald-800 hover:text-white text-emerald-800 font-bold px-3 py-1.5 rounded-xl text-xs border border-emerald-200">التفاصيل والتقارير</button></td>
                 </tr>
             `).join('') || '<tr><td colspan="7" class="p-6 text-center text-gray-400">لا توجد مشاريع مسجلة</td></tr>';
         }
@@ -404,7 +432,6 @@
             const p = projects.find(x => x.id === projId);
             if (!p) return;
             
-            // تعبئة العرض
             document.getElementById('pdId').innerText = p.id;
             document.getElementById('pdNameDisplay').innerText = p.name;
             document.getElementById('pdDesc').innerText = p.desc || '';
@@ -426,15 +453,14 @@
             document.getElementById('editProjId').value = p.id;
             document.getElementById('editName').value = p.name;
             document.getElementById('editDesc').value = p.desc || '';
-            document.getElementById('editLeader').value = p.leader || '';
             document.getElementById('editFunding').value = p.funding || '';
             document.getElementById('editStart').value = p.startDate || '';
             document.getElementById('editEnd').value = p.endDate || '';
             document.getElementById('editLocation').value = p.location || '';
             document.getElementById('editMembers').value = p.members || '';
+            document.getElementById('editLeaderSelect').value = p.leader;
             document.getElementById('editSupervisor').value = `${p.supervisorId}|${p.supervisorName}`;
 
-            // إظهار زر التعديل فقط للمدير/المسؤول
             if(loggedInUser && ['manager', 'admin'].includes(loggedInUser.role)) {
                 document.getElementById('editProjectBtn').classList.remove('hidden');
             } else {
@@ -472,7 +498,7 @@
                         ...p,
                         name: document.getElementById('editName').value,
                         desc: document.getElementById('editDesc').value,
-                        leader: document.getElementById('editLeader').value,
+                        leader: document.getElementById('editLeaderSelect').value,
                         funding: document.getElementById('editFunding').value,
                         startDate: document.getElementById('editStart').value,
                         endDate: document.getElementById('editEnd').value,
@@ -487,19 +513,10 @@
 
             localStorage.setItem('env_projects', JSON.stringify(projects));
             renderRegisteredProjects();
-            alert('تم تحديث تفاصيل المشروع والمشرفين بنجاح!');
+            alert('تم تحديث تفاصيل المشروع، المدير، والمشرف بنجاح!');
             toggleEditProjectMode();
             closeModal('projectDetailsModal');
         };
-
-        function deleteProject(id) {
-            if(confirm('هل أنت متأكد من حذف هذا المشروع نهائياً؟')) {
-                projects = projects.filter(p => p.id !== id);
-                localStorage.setItem('env_projects', JSON.stringify(projects));
-                renderRegisteredProjects();
-                updateStats();
-            }
-        }
 
         function renderUsersList() {
             const table = document.getElementById('usersListTable');
@@ -543,7 +560,7 @@
                 id: 'IQ-ENV-' + Math.floor(1000 + Math.random() * 9000),
                 name: document.getElementById('cpName').value,
                 desc: document.getElementById('cpDesc').value,
-                leader: document.getElementById('cpLeader').value,
+                leader: document.getElementById('cpLeaderSelect').value,
                 funding: document.getElementById('cpFunding').value,
                 startDate: document.getElementById('cpStartDate').value,
                 endDate: document.getElementById('cpEndDate').value,
@@ -562,7 +579,31 @@
             renderRegisteredProjects();
             updateStats();
             closeModal('createProjectModal');
-            alert('تم إنشاء المشروع وربط المشرف وتحديد مدير المشروع بنجاح!');
+            alert('تم إنشاء المشروع وتحديد مدير المشروع والمشرف بنجاح!');
+            this.reset();
+        };
+
+        document.getElementById('detailedRegForm').onsubmit = function(e) {
+            e.preventDefault();
+            const usernameEn = document.getElementById('regUsernameEn').value.trim();
+            const newUser = {
+                id: Date.now(),
+                name: document.getElementById('regFullName').value.trim(),
+                username: usernameEn,
+                email: document.getElementById('regEmail').value.trim(),
+                phone: document.getElementById('regPhone').value.trim(),
+                province: document.getElementById('regProvince').value.trim(),
+                city: document.getElementById('regCity').value.trim(),
+                pass: document.getElementById('regPass').value,
+                role: 'project_leader',
+                status: 'active' // تفعيل فوري لمدير المشروع
+            };
+            users.push(newUser);
+            localStorage.setItem('env_users', JSON.stringify(users));
+            populateDropdowns();
+            renderUsersList();
+            closeModal('registerModal');
+            alert('تم تسجيل وإنشاء حساب مدير المشروع بنجاح!');
             this.reset();
         };
 
@@ -583,7 +624,7 @@
         renderRegisteredProjects();
         renderUsersList();
         updateStats();
-        populateSupervisorDropdowns();
+        populateDropdowns();
     </script>
 </body>
 </html>
