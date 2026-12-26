@@ -2178,21 +2178,25 @@
 
             if (!p.reports) p.reports = [];
             if (!p.timeline) p.timeline = [];
-            p.reports.push(file.name);
-            const now = new Date();
-            p.timeline.unshift({
-                date: now.toLocaleDateString('ar-IQ'),
-                time: now.toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' }),
-                title: `رفع استمارة تقديم وتقييم: ${file.name}`,
-                type: 'report',
-                author: loggedInUser ? loggedInUser.name : (p.leaderName || 'رئيس الفريق')
-            });
-            localStorage.setItem('env_projects', JSON.stringify(projects));
-            renderRegisteredProjects();
-            loadProjectIntoLeaderPanel();
-            fileInput.value = '';
-            alert('تم رفع استمارة تقديم وتقييم المشروع بنجاح! 🚀');
-            closeModal('proposalFormModal');
+            const reader = new FileReader();
+            reader.onload = e => {
+                p.reports.push({ name: file.name, url: e.target.result });
+                const now = new Date();
+                p.timeline.unshift({
+                    date: now.toLocaleDateString('ar-IQ'),
+                    time: now.toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' }),
+                    title: `رفع استمارة تقديم وتقييم: ${file.name}`,
+                    type: 'report',
+                    author: loggedInUser ? loggedInUser.name : (p.leaderName || 'رئيس الفريق')
+                });
+                localStorage.setItem('env_projects', JSON.stringify(projects));
+                renderRegisteredProjects();
+                loadProjectIntoLeaderPanel();
+                fileInput.value = '';
+                alert('تم رفع استمارة تقديم وتقييم المشروع بنجاح! 🚀');
+                closeModal('proposalFormModal');
+            };
+            reader.readAsDataURL(file);
         }
 
         function submitProposalFill() {
