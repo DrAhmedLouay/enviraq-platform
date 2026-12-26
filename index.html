@@ -970,9 +970,11 @@
                 <!-- Sub-tabs -->
                 <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1.5 rounded-2xl">
                     <button onclick="switchProposalSubTab('basic')" id="pfSubTabBasic" class="px-3 py-1.5 rounded-xl text-[11px] font-black bg-emerald-700 text-white">1. البيانات الأساسية</button>
-                    <button onclick="switchProposalSubTab('objectives')" id="pfSubTabObjectives" class="px-3 py-1.5 rounded-xl text-[11px] font-black text-slate-700 hover:bg-slate-200">2. الأهداف والنتائج</button>
-                    <button onclick="switchProposalSubTab('activities')" id="pfSubTabActivities" class="px-3 py-1.5 rounded-xl text-[11px] font-black text-slate-700 hover:bg-slate-200">3. خطة الأنشطة</button>
-                    <button onclick="switchProposalSubTab('timeline')" id="pfSubTabTimeline" class="px-3 py-1.5 rounded-xl text-[11px] font-black text-slate-700 hover:bg-slate-200">4. الجدول الزمني</button>
+                    <button onclick="switchProposalSubTab('org')" id="pfSubTabOrg" class="px-3 py-1.5 rounded-xl text-[11px] font-black text-slate-700 hover:bg-slate-200">2. نبذة وفكرة المشروع</button>
+                    <button onclick="switchProposalSubTab('axes')" id="pfSubTabAxes" class="px-3 py-1.5 rounded-xl text-[11px] font-black text-slate-700 hover:bg-slate-200">3. المحاور البيئية</button>
+                    <button onclick="switchProposalSubTab('objectives')" id="pfSubTabObjectives" class="px-3 py-1.5 rounded-xl text-[11px] font-black text-slate-700 hover:bg-slate-200">4. النتائج والتحديات</button>
+                    <button onclick="switchProposalSubTab('activities')" id="pfSubTabActivities" class="px-3 py-1.5 rounded-xl text-[11px] font-black text-slate-700 hover:bg-slate-200">5. خطة الأنشطة</button>
+                    <button onclick="switchProposalSubTab('timeline')" id="pfSubTabTimeline" class="px-3 py-1.5 rounded-xl text-[11px] font-black text-slate-700 hover:bg-slate-200">6. الجدول الزمني</button>
                 </div>
 
                 <!-- Sub-tab: Basic -->
@@ -980,24 +982,77 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div>
                             <label class="text-[10px] text-gray-600 mb-1 block">اسم المنظمة / الجهة:</label>
-                            <input id="pfOrgName" class="w-full border p-2.5 rounded-xl bg-white text-xs" placeholder="اسم المنظمة">
+                            <input id="pfOrgName" class="w-full border p-2.5 rounded-xl bg-white text-xs" placeholder="الاسم الرسمي للمنظمة">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-gray-600 mb-1 block">رقم تسجيل المنظمة:</label>
+                            <input id="pfOrgRegNumber" class="w-full border p-2.5 rounded-xl bg-white text-xs" placeholder="رقم التسجيل الرسمي للمنظمة">
                         </div>
                         <div>
                             <label class="text-[10px] text-gray-600 mb-1 block">عنوان المشروع:</label>
-                            <input id="pfProjectTitle" class="w-full border p-2.5 rounded-xl bg-white text-xs" placeholder="عنوان المشروع">
+                            <input id="pfProjectTitle" class="w-full border p-2.5 rounded-xl bg-white text-xs" placeholder="العنوان الكامل للمشروع">
                         </div>
                         <div>
-                            <label class="text-[10px] text-gray-600 mb-1 block">الموقع (المحافظة / المدينة):</label>
-                            <input id="pfLocation" class="w-full border p-2.5 rounded-xl bg-white text-xs" placeholder="الموقع">
+                            <label class="text-[10px] text-gray-600 mb-1 block">الموقع الجغرافي للتنفيذ:</label>
+                            <input id="pfLocation" class="w-full border p-2.5 rounded-xl bg-white text-xs" placeholder="المحافظة / القضاء / المنطقة">
                         </div>
                         <div>
-                            <label class="text-[10px] text-gray-600 mb-1 block">المدة (بالأشهر):</label>
-                            <input id="pfDuration" type="number" class="w-full border p-2.5 rounded-xl bg-white text-xs" placeholder="مثال: 12">
+                            <label class="text-[10px] text-gray-600 mb-1 block">مدة المشروع:</label>
+                            <input id="pfDuration" class="w-full border p-2.5 rounded-xl bg-white text-xs" placeholder="عدد الأشهر، تاريخ البدء والانتهاء">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-gray-600 mb-1 block">مسؤول الاتصال:</label>
+                            <input id="pfContactPerson" class="w-full border p-2.5 rounded-xl bg-white text-xs" placeholder="الاسم، الهاتف والبريد الإلكتروني">
                         </div>
                         <div class="md:col-span-2">
                             <label class="text-[10px] text-gray-600 mb-1 block">الهدف العام:</label>
                             <textarea id="pfGeneralGoal" class="w-full border p-2.5 rounded-xl bg-white text-xs h-16" placeholder="الهدف العام للمشروع"></textarea>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Sub-tab: Org & Project Idea -->
+                <div id="pfSubPanelOrg" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                    <div>
+                        <label class="text-[10px] text-gray-600 mb-1 block">نبذة عن المنظمة وفكرة المشروع (خمسة أسطر كحد أقصى):</label>
+                        <textarea id="pfOrgBrief" class="w-full border p-2.5 rounded-xl bg-white text-xs h-20" placeholder="اكتب نبذة موجزة عن المنظمة وفكرة المشروع"></textarea>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-600 mb-1 block">المشكلة التي يعالجها المشروع:</label>
+                        <textarea id="pfProblemStatement" class="w-full border p-2.5 rounded-xl bg-white text-xs h-16" placeholder="وصف موجز للمشكلة البيئية التي يسعى المشروع لمعالجتها"></textarea>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-600 mb-1 block">الموافقات المطلوبة:</label>
+                        <textarea id="pfApprovals" class="w-full border p-2.5 rounded-xl bg-white text-xs h-16" placeholder="الموافقات اللازمة للتنفيذ والجهات المعنية بإصدارها، إن وجدت"></textarea>
+                    </div>
+                </div>
+
+                <!-- Sub-tab: Environmental Axes -->
+                <div id="pfSubPanelAxes" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                    <div class="text-[11px] text-gray-500 mb-2">يمكن اختيار محور واحد أو أكثر:</div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-bold cursor-pointer hover:bg-emerald-50">
+                            <input type="checkbox" id="pfAxis1" class="w-4 h-4"> ☐ المحور الأول: التغير المناخي
+                        </label>
+                        <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-bold cursor-pointer hover:bg-emerald-50">
+                            <input type="checkbox" id="pfAxis2" class="w-4 h-4"> ☐ المحور الثاني: التنوع الأحيائي
+                        </label>
+                        <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-bold cursor-pointer hover:bg-emerald-50">
+                            <input type="checkbox" id="pfAxis3" class="w-4 h-4"> ☐ المحور الثالث: الرقابة والرصد البيئي
+                        </label>
+                        <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-bold cursor-pointer hover:bg-emerald-50">
+                            <input type="checkbox" id="pfAxis4" class="w-4 h-4"> ☐ المحور الرابع: التصحر والتشجير
+                        </label>
+                        <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-bold cursor-pointer hover:bg-emerald-50">
+                            <input type="checkbox" id="pfAxis5" class="w-4 h-4"> ☐ المحور الخامس: التلوث البلاستيكي والكيميائي وإدارة النفايات
+                        </label>
+                        <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-bold cursor-pointer hover:bg-emerald-50">
+                            <input type="checkbox" id="pfAxisOther" class="w-4 h-4"> ☐ مجالات أخرى
+                        </label>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-600 mb-1 block">حدّد المجالات الأخرى (إن وجدت):</label>
+                        <input id="pfOtherAxes" class="w-full border p-2.5 rounded-xl bg-white text-xs" placeholder="المجالات الأخرى">
                     </div>
                 </div>
 
@@ -2024,7 +2079,7 @@
         }
 
         function switchProposalSubTab(tab) {
-            const panels = ['basic', 'objectives', 'activities', 'timeline'];
+            const panels = ['basic', 'org', 'axes', 'objectives', 'activities', 'timeline'];
             panels.forEach(t => {
                 const panel = document.getElementById('pfSubPanel' + t.charAt(0).toUpperCase() + t.slice(1));
                 const btn = document.getElementById('pfSubTab' + t.charAt(0).toUpperCase() + t.slice(1));
@@ -2106,10 +2161,22 @@
 
         function submitProposalFill() {
             const orgName = document.getElementById('pfOrgName').value.trim();
+            const orgRegNumber = document.getElementById('pfOrgRegNumber').value.trim();
             const projectTitle = document.getElementById('pfProjectTitle').value.trim();
             const location = document.getElementById('pfLocation').value.trim();
             const duration = document.getElementById('pfDuration').value.trim();
+            const contactPerson = document.getElementById('pfContactPerson').value.trim();
             const generalGoal = document.getElementById('pfGeneralGoal').value.trim();
+            const orgBrief = document.getElementById('pfOrgBrief').value.trim();
+            const problemStatement = document.getElementById('pfProblemStatement').value.trim();
+            const approvals = document.getElementById('pfApprovals').value.trim();
+            const axes = [];
+            if (document.getElementById('pfAxis1').checked) axes.push('المحور الأول: التغير المناخي');
+            if (document.getElementById('pfAxis2').checked) axes.push('المحور الثاني: التنوع الأحيائي');
+            if (document.getElementById('pfAxis3').checked) axes.push('المحور الثالث: الرقابة والرصد البيئي');
+            if (document.getElementById('pfAxis4').checked) axes.push('المحور الرابع: التصحر والتشجير');
+            if (document.getElementById('pfAxis5').checked) axes.push('المحور الخامس: التلوث البلاستيكي والكيميائي وإدارة النفايات');
+            if (document.getElementById('pfAxisOther').checked) axes.push('مجالات أخرى: ' + document.getElementById('pfOtherAxes').value.trim());
             const objectives = document.getElementById('pfObjectives').value.trim();
             const expectedResults = document.getElementById('pfExpectedResults').value.trim();
             const benefits = document.getElementById('pfBenefits').value.trim();
@@ -2124,7 +2191,7 @@
             const p = projects.find(x => x.id === projId);
             if (!p) return alert('يرجى اختيار مشروع من لوحة رئيس الفريق أولاً.');
 
-            const summary = `استمارة: ${orgName} | ${projectTitle} | ${location} | مدة: ${duration} شهر | هدف: ${generalGoal} | أهداف: ${objectives} | نتائج: ${expectedResults} | منافع: ${benefits} | تحديات: ${challenges} | سنة: ${year} | أنشطة: ${proposalActivities.length}`;
+            const summary = `استمارة: ${orgName} (تسجيل: ${orgRegNumber}) | ${projectTitle} | ${location} | مدة: ${duration} | اتصال: ${contactPerson} | هدف: ${generalGoal} | نبذة: ${orgBrief} | مشكلة: ${problemStatement} | موافقات: ${approvals} | محاور: ${axes.join(', ')} | أهداف: ${objectives} | نتائج: ${expectedResults} | منافع: ${benefits} | تحديات: ${challenges} | سنة: ${year} | أنشطة: ${proposalActivities.length}`;
             if (!p.reports) p.reports = [];
             if (!p.timeline) p.timeline = [];
             p.reports.push(`استمارة_تقديم_وتقييم_${projectTitle.replace(/\s+/g, '_')}.pdf`);
