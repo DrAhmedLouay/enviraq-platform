@@ -2258,7 +2258,8 @@
                 const cells = [];
                 for (let m = 1; m <= 12; m++) {
                     const checked = proposalTimeline[i + '-' + m] ? '✓' : '';
-                    cells.push(`<td class="border border-slate-200 p-0.5 text-center h-8" onclick="toggleTimelineCell(${i}, ${m})">${checked}</td>`);
+                    const isChecked = proposalTimeline[i + '-' + m];
+                    cells.push(`<td class="border border-slate-200 p-0.5 text-center h-8 font-bold transition ${isChecked ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700'}" onclick="toggleTimelineCell(${i}, ${m})">${checked}</td>`);
                 }
                 return `<tr>
                     <td class="border border-slate-200 p-1.5 text-right font-bold bg-emerald-50 w-24">${desc}</td>
