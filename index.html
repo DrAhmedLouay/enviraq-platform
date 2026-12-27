@@ -860,6 +860,61 @@
         </div>
     </div>
 
+    <!-- Modal: Edit Account (Manager only) -->
+    <div id="editUserModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200] backdrop-blur-md">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl animate-[fadeInScale_0.25s_ease]">
+            <h2 class="text-lg font-black text-gray-900 mb-1">تعديل بيانات الحساب</h2>
+            <p class="text-[11px] text-gray-500 mb-4">يمكن لمسؤول المنصة تعديل الاسم، اسم المستخدم، البريد، رقم الموبايل، الدور والصلاحية، وحالة الحساب.</p>
+            <form id="editUserForm" onsubmit="saveEditedUser(event)" class="space-y-3 font-bold text-xs">
+                <input type="hidden" id="editUserId">
+                <div>
+                    <label class="text-[10px] text-gray-600 mb-1 block">الاسم الكامل:</label>
+                    <input type="text" id="editUserName" placeholder="الاسم الكامل" class="w-full border p-3 rounded-xl bg-gray-50 outline-none focus:border-blue-600" required>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-[10px] text-gray-600 mb-1 block">اسم المستخدم:</label>
+                        <input type="text" id="editUserUsername" placeholder="اسم المستخدم" class="w-full border p-3 rounded-xl bg-gray-50 font-mono text-left outline-none focus:border-blue-600" required>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-600 mb-1 block">الدور الوظيفي:</label>
+                        <select id="editUserRole" class="w-full border p-3 rounded-xl bg-gray-50 outline-none focus:border-blue-600">
+                            <option value="supervisor">مشرف وزاري</option>
+                            <option value="project_leader">مدير مشروع / رئيس فريق</option>
+                            <option value="admin">مدير (Admin)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-600 mb-1 block">البريد الإلكتروني:</label>
+                    <input type="email" id="editUserEmail" placeholder="البريد الإلكتروني" class="w-full border p-3 rounded-xl bg-gray-50 outline-none focus:border-blue-600">
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-600 mb-1 block">رقم الموبايل:</label>
+                    <input type="tel" id="editUserPhone" placeholder="رقم الموبايل" class="w-full border p-3 rounded-xl bg-gray-50 outline-none focus:border-blue-600">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-[10px] text-gray-600 mb-1 block">المحافظة / المنطقة:</label>
+                        <input type="text" id="editUserProvince" placeholder="المحافظة" class="w-full border p-3 rounded-xl bg-gray-50 outline-none focus:border-blue-600">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-600 mb-1 block">الحالة:</label>
+                        <select id="editUserStatus" class="w-full border p-3 rounded-xl bg-gray-50 outline-none focus:border-blue-600">
+                            <option value="active">نشط</option>
+                            <option value="restricted">مقيد</option>
+                            <option value="pending">بانتظار الاعتماد</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pt-2 border-t">
+                    <button type="submit" class="w-full btn-bounce bg-blue-700 hover:bg-blue-600 text-white py-3 rounded-xl font-black shadow">تعديل وحفظ الحساب</button>
+                </div>
+            </form>
+            <button onclick="closeModal('editUserModal')" class="w-full mt-3 text-gray-400 text-xs font-bold hover:text-gray-600">إلغاء</button>
+        </div>
+    </div>
+
     <!-- Modal: Create Project (مع تعيين المشرف ورئيس الفريق من الحسابات المسجلة) -->
     <div id="createProjectModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[200] backdrop-blur-md">
         <div class="bg-white w-full max-w-2xl rounded-3xl p-8 shadow-2xl max-h-[90vh] overflow-y-auto animate-[fadeInScale_0.25s_ease]">
@@ -1992,6 +2047,7 @@
                             ` : ''}
                             
                             ${isManager && u.role !== 'manager' ? `
+                                <button onclick="openEditUserModal(${u.id})" class="btn-bounce bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 rounded-lg text-[10px] font-black">تعديل الحساب</button>
                                 <button onclick="toggleRestrictUser(${u.id})" class="btn-bounce px-2.5 py-1 rounded-lg text-[10px] font-black text-white ${u.status === 'restricted' ? 'bg-green-600 hover:bg-green-500' : 'bg-amber-600 hover:bg-amber-500'}">
                                     ${u.status === 'restricted' ? 'تفعيل' : 'تقييد'}
                                 </button>
@@ -2029,6 +2085,48 @@
                 populateDropdowns();
                 alert('تم حذف الحساب بنجاح.');
             }
+        }
+
+        function openEditUserModal(userId) {
+            if (!loggedInUser || loggedInUser.role !== 'manager') return alert('هذه الصلاحية خاصة بمسؤول المنصة Manager.');
+            const u = users.find(x => x.id === userId);
+            if (!u) return;
+            document.getElementById('editUserId').value = u.id;
+            document.getElementById('editUserName').value = u.name || '';
+            document.getElementById('editUserUsername').value = u.username || '';
+            document.getElementById('editUserRole').value = u.role || 'project_leader';
+            document.getElementById('editUserEmail').value = u.email || '';
+            document.getElementById('editUserPhone').value = u.phone || '';
+            document.getElementById('editUserProvince').value = u.province || '';
+            document.getElementById('editUserStatus').value = u.status || 'active';
+            openModal('editUserModal');
+        }
+
+        function saveEditedUser(e) {
+            e.preventDefault();
+            if (!loggedInUser || loggedInUser.role !== 'manager') return alert('هذه الصلاحية خاصة بمسؤول المنصة Manager.');
+            const id = parseInt(document.getElementById('editUserId').value);
+            const u = users.find(x => x.id === id);
+            if (!u) return;
+
+            const newUsername = document.getElementById('editUserUsername').value.trim();
+            if (newUsername.toLowerCase() !== (u.username || '').toLowerCase() && users.some(x => x.username.toLowerCase() === newUsername.toLowerCase())) {
+                return alert('اسم المستخدم مسجل مسبقاً لحساب آخر.');
+            }
+
+            u.name = document.getElementById('editUserName').value.trim();
+            u.username = newUsername;
+            u.role = document.getElementById('editUserRole').value;
+            u.email = document.getElementById('editUserEmail').value.trim();
+            u.phone = document.getElementById('editUserPhone').value.trim();
+            u.province = document.getElementById('editUserProvince').value.trim();
+            u.status = document.getElementById('editUserStatus').value;
+
+            localStorage.setItem('env_users', JSON.stringify(users));
+            renderUsersList();
+            populateDropdowns();
+            closeModal('editUserModal');
+            alert(`تم تعديل حساب (${u.name}) وتحديث بياناته وصلاحياته بنجاح.`);
         }
 
         function approveUser(userId) {
