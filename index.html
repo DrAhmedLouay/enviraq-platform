@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>وزارة البيئة | جمهورية العراق - المنصة الوطنية للمشاريع</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; overflow-x: hidden; direction: rtl; text-align: right; }
@@ -2328,7 +2329,134 @@
             reader.readAsDataURL(file);
         }
 
-        function submitProposalFill() {
+        function getLine(doc, text, maxChars) {
+            // simple wrap
+            const lines = [];
+            let cur = "";
+            for (const ch of text) {
+                cur += ch;
+                if (cur.length >= maxChars) { lines.push(cur); cur = ""; }
+            }
+            if (cur) lines.push(cur);
+            return lines;
+        }
+
+        function generateProposalPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+            doc.setFont('cairo', 'normal');
+            const pageW = doc.internal.pageSize.getWidth();
+            const margin = 12;
+            let y = 12;
+
+            const addTitle = (t) => { doc.setFontSize(13); doc.setFont('cairo', 'bold'); doc.text(t, pageW/2, y, { align: 'center' }); y += 7; doc.setFont('cairo', 'normal'); doc.setFontSize(10); };
+            const addSection = (t) => { doc.setFontSize(11); doc.setFont('cairo', 'bold'); doc.text(t, margin, y); y += 6; };
+            const addField = (label, value) => {
+                doc.setFont('cairo', 'bold'); doc.text(label + ":", margin, y);
+                const max = 85;
+                const wrapped = value ? getLine(doc, value, max) : [""];
+                doc.setFont('cairo', 'normal');
+                doc.text(value || "-", margin + 28, y);
+                y += wrapped.length * 5 + 2;
+            };
+            const addCheckboxes = (label, items) => {
+                doc.setFont('cairo', 'bold'); doc.text(label + ":", margin, y);
+                doc.setFont('cairo', 'normal');
+                let line = "";
+                items.forEach(it => { line += (it ? "[✓] " : "[ ] ") + it + "   "; });
+                const wrapped = getLine(doc, line.trim(), 90);
+                doc.text(wrapped[0], margin, y);
+                for (let i=1;i<wrapped.length;i++){ y+=5; doc.text(wrapped[i], margin, y); }
+                y += 7;
+            };
+
+            // Header
+            doc.setFontSize(16); doc.setFont('cairo', 'bold'); doc.text("استمارة تقديم وتقييم المشاريع البيئية", pageW/2, y, { align: 'center' }); y += 6;
+            doc.setFontSize(10); doc.setFont('cairo', 'normal'); doc.text("منظمات المجتمع المدني والمنظمات غير الحكومية (NGO) - جمهورية العراق - وزارة البيئة", pageW/2, y, { align: 'center' }); y += 8;
+            doc.setDrawColor(34,197,94); doc.setLineWidth(0.7); doc.line(margin, y, pageW-margin, y); y += 6;
+
+            // Section 1
+            addSection("١. البيانات الأساسية للمشروع");
+            addField("اسم المنظمة / الجهة", document.getElementById('pfOrgName').value);
+            addField("رقم تسجيل المنظمة", document.getElementById('pfOrgRegNumber').value);
+            addField("اسم وعنوان المشروع", document.getElementById('pfProjectTitle').value);
+            addField("الموقع الجغرافي للتنفيذ", document.getElementById('pfLocation').value);
+            addField("مدة المشروع", document.getElementById('pfDuration').value);
+            addField("مسؤول الاتصال", document.getElementById('pfContactPerson').value);
+            addField("الهدف العام", document.getElementById('pfGeneralGoal').value);
+
+            // Section 2
+            addSection("٢. نبذة عن المنظمة وفكرة المشروع");
+            addField("نبذة عن المنظمة وفكرة المشروع", document.getElementById('pfOrgBrief').value);
+            addField("المشكلة التي يعالجها المشروع", document.getElementById('pfProblemStatement').value);
+            addField("الموافقات المطلوبة", document.getElementById('pfApprovals').value);
+
+            // Section 3
+            addSection("٣. المحاور البيئية التي يخدمها المشروع");
+            const axes = [];
+            if (document.getElementById('pfAxis1').checked) axes.push('المحور الأول: التغير المناخي');
+            if (document.getElementById('pfAxis2').checked) axes.push('المحور الثاني: التنوع الأحيائي');
+            if (document.getElementById('pfAxis3').checked) axes.push('المحور الثالث: الرقابة والرصد البيئي');
+            if (document.getElementById('pfAxis4').checked) axes.push('المحور الرابع: التصحر والتشجير');
+            if (document.getElementById('pfAxis5').checked) axes.push('المحور الخامس: التلوث البلاستيكي والكيميائي وإدارة النفايات');
+            if (document.getElementById('pfAxisOther').checked) axes.push('مجالات أخرى: ' + document.getElementById('pfOtherAxes').value);
+            addCheckboxes("اختر المحور أو أكثر:", axes);
+
+            // Section 4
+            addSection("٤. النتائج المتوقعة والتحديات");
+            addField("الأهداف", document.getElementById('pfObjectives').value);
+            addField("النتائج المتوقعة (المخرجات)", document.getElementById('pfExpectedResults').value);
+            addField("المنافع", document.getElementById('pfBenefits').value);
+            addField("العقبات والتحديات", document.getElementById('pfChallenges').value);
+
+            // Section 5
+            addSection("٥. الأنشطة الرئيسة المقرر تنفيذها خلال السنة");
+            document.getElementById('pfActivitiesContainer').querySelectorAll('.bg-white.border').forEach((card, i) => {
+                const desc = card.querySelector('input[placeholder="وصف actividad"]') ? card.querySelector('input[placeholder="وصف actividad"]').value : '';
+                // fallback: read all inputs in card order
+                const inputs = card.querySelectorAll('input');
+                const d = inputs[0] ? inputs[0].value : '';
+                const ind = inputs[1] ? inputs[1].value : '';
+                const tgt = inputs[2] ? inputs[2].value : '';
+                const ver = inputs[3] ? inputs[3].value : '';
+                doc.setFont('cairo', 'normal'); doc.text(`${i+1}. ${d || "نشاط"} | مؤشر: ${ind || "-"} | مستهدف: ${tgt || "-"} | وسيلة التحقق: ${ver || "-"}`, margin, y); y += 5;
+            });
+
+            // Section 6 timeline summary
+            addSection("٦. الجدول الزمني لتوزيع الأنشطة على أشهر السنة");
+            doc.setFontSize(10); doc.setFont('cairo', 'normal'); doc.text("السنة: " + (document.getElementById('pfYear').value || "-") + "   |   خلايا محددة: " + Object.keys(proposalTimeline).length, margin, y); y += 6;
+
+            // Section 7
+            addSection("٧. البيانات المالية");
+            addField("الكلفة الإجمالية للمشروع", document.getElementById('pfTotalCost').value);
+            addField("مصادر التمويل المتاحة", document.getElementById('pfFundingSources').value);
+            addField("الفجوة التمويلية", document.getElementById('pfFundingGap').value);
+
+            // Section 8
+            addSection("٨. المساهمة المتوقعة من وزارة البيئة");
+            const supportTypes = [];
+            if (document.getElementById('pfSupMoral').checked) supportTypes.push('دعم معنوي');
+            if (document.getElementById('pfSupOfficial').checked) supportTypes.push('دعم رسمي');
+            if (document.getElementById('pfSupTech').checked) supportTypes.push('دعم فني');
+            if (document.getElementById('pfSupLogistics').checked) supportTypes.push('دعم لوجستي');
+            if (document.getElementById('pfSupFunding').checked) supportTypes.push('دعم للحصول على تمويل دولي');
+            if (document.getElementById('pfSupMinistryFunding').checked) supportTypes.push('دعم للحصول على تمويل من الوزارة');
+            addField("نوع الدعم المقترح", supportTypes.join(', ') || "-");
+            addField("جهة التمويل الدولي المقترحة", document.getElementById('pfIntlFundingAgency').value);
+            addField("مقدار التمويل الدولي المقترح", document.getElementById('pfIntlFundingAmount').value);
+            addField("مقدار التمويل المتوقع من الوزارة", document.getElementById('pfMinistryFundingAmount').value);
+
+            // Section 9
+            addSection("٩. بيانات مقدم الاستمارة");
+            addField("الاسم والصفة", document.getElementById('pfApplicantName').value);
+            addField("تاريخ التقديم", document.getElementById('pfSubmitDate').value || new Date().toLocaleDateString('ar-IQ'));
+
+            const name = `استمارة_تقديم_وتقييم_${(document.getElementById('pfProjectTitle').value || 'مشروع').replace(/\s+/g,'_')}.pdf`;
+            doc.save(name);
+            return doc.output('dataurlstring');
+        }
+
+                function submitProposalFill() {
             const orgName = document.getElementById('pfOrgName').value.trim();
             const orgRegNumber = document.getElementById('pfOrgRegNumber').value.trim();
             const projectTitle = document.getElementById('pfProjectTitle').value.trim();
@@ -2376,13 +2504,10 @@
             const p = projects.find(x => x.id === projId);
             if (!p) return alert('يرجى اختيار مشروع من لوحة رئيس الفريق أولاً.');
 
-            const timelineCells = Object.keys(proposalTimeline).length;
-            const summary = `استمارة: ${orgName} (تسجيل: ${orgRegNumber}) | ${projectTitle} | ${location} | مدة: ${duration} | اتصال: ${contactPerson} | هدف: ${generalGoal} | نبذة: ${orgBrief} | مشكلة: ${problemStatement} | موافقات: ${approvals} | محاور: ${axes.join(', ')} | أهداف: ${objectives} | نتائج: ${expectedResults} | منافع: ${benefits} | تحديات: ${challenges} | سنة: ${year} | كلفة: ${totalCost} | تمويل: ${fundingSources} | فجوة: ${fundingGap} | دعم: ${supportTypes.join(', ')} | جهة تمويل دولي: ${intlFundingAgency} | مقدار تمويل دولي: ${intlFundingAmount} | مقدار تمويل الوزارة: ${ministryFundingAmount} | مقدم: ${applicantName} | تاريخ: ${submitDate} | أنشطة: ${proposalActivities.length} | خلايا الجدول الزمني المخصصة: ${timelineCells}`;
             if (!p.reports) p.reports = [];
             if (!p.timeline) p.timeline = [];
-            const filledFormContent = encodeURIComponent(summary);
-            const filledFormUrl = 'data:text/plain;charset=utf-8,' + filledFormContent;
-            p.reports.push({ name: `استمارة_تقديم_وتقييم_${projectTitle.replace(/\s+/g, '_')}.txt`, url: filledFormUrl });
+            const pdfDataUrl = generateProposalPDF();
+            p.reports.push({ name: `استمارة_تقديم_وتقييم_${projectTitle.replace(/\s+/g, '_')}.pdf`, url: pdfDataUrl });
             const now = new Date();
             p.timeline.unshift({
                 date: now.toLocaleDateString('ar-IQ'),
