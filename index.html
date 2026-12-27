@@ -2412,7 +2412,7 @@
             // Section 5
             addSection("٥. الأنشطة الرئيسة المقرر تنفيذها خلال السنة");
             document.getElementById('pfActivitiesContainer').querySelectorAll('.bg-white.border').forEach((card, i) => {
-                const desc = card.querySelector('input[placeholder="وصف actividad"]') ? card.querySelector('input[placeholder="وصف actividad"]').value : '';
+                const desc = card.querySelector('input[placeholder="وصف النشاط"]') ? card.querySelector('input[placeholder="وصف النشاط"]').value : '';
                 // fallback: read all inputs in card order
                 const inputs = card.querySelectorAll('input');
                 const d = inputs[0] ? inputs[0].value : '';
